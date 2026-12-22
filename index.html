@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="8">
+<meta name="app-version" content="9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -59,7 +59,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:8px}.t{background:var(--bg);border-radius:12px;padding:10px 12px}.t small{display:block;color:var(--mu);font-size:12px}.t b{font-size:19px}.t .n{gap:8px;font-size:12px;margin-top:2px}
 #cmp{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .two{display:grid;gap:14px}@media(min-width:900px){.two{grid-template-columns:1.25fr 1fr;align-items:start}.two>.res{position:sticky;top:calc(env(safe-area-inset-top,0px) + 100px)}}
-.gg{width:170px;display:block;margin:0 auto}.gp{font:700 28px -apple-system,sans-serif;fill:var(--tx)}.gl2{font:600 9px -apple-system,sans-serif;fill:var(--mu)}.pr{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.gg{width:170px;display:block;margin:0 auto}text.gp{font:700 28px -apple-system,sans-serif;fill:var(--tx)}.gl2{font:600 9px -apple-system,sans-serif;fill:var(--mu)}.pr{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
 .res ul,#tpl ul{list-style:none;margin:6px 0 12px;padding:0}.res li,#tpl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:var(--bg);margin-bottom:5px}
 .rec{--c:var(--mu);padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);margin:10px 0}.rec b{display:block;font-size:18px;color:var(--c)}.rec.ok{--c:var(--g)}.rec.bad{--c:var(--r)}
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cg>div{min-height:66px;background:var(--bg);border-radius:10px;padding:4px 5px;font-size:10px;line-height:1.35;overflow:hidden}.cg>div:empty{background:none}.cg>.wd{min-height:0;background:none;text-align:center;color:var(--mu);font-size:11px;padding:0}.cg .dn{display:block;font-size:12px;font-weight:700;color:var(--mu)}.cg .has{cursor:pointer;box-shadow:inset 0 0 0 1px var(--ln)}.cg .up{background:color-mix(in srgb,var(--g) 13%,var(--bg))}.cg .down{background:color-mix(in srgb,var(--r) 13%,var(--bg))}
@@ -71,7 +71,7 @@ summary{cursor:pointer;margin:12px 0;color:var(--bl)}.chk{display:flex;gap:8px;a
 .grid>*,.fc,.row>div{min-width:0}
 .lb,.sec{flex-wrap:wrap}.lt{flex:1 1 90px;min-width:0}.ctl{flex:none;flex-wrap:wrap}
 .t b{overflow-wrap:anywhere}.res li,#tpl li{flex-wrap:wrap}.res li>span,#tpl li>span{min-width:0;flex:1 1 120px}
-.need{outline:2px solid var(--r);outline-offset:-2px;box-shadow:none}
+.need{outline:2px solid var(--am);outline-offset:-2px;box-shadow:none}
 .hl{max-height:380px;overflow:auto;border-radius:12px;background:var(--bg)}.hr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--ln);font-size:13px}.hr:last-child{border-bottom:0}.hr button{border:0;background:var(--card);color:var(--bl);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}.hr .gl{color:var(--gold)}
 @media(max-width:520px){.cg>div{font-size:9px;padding:3px}.t b{font-size:16px}main{padding:12px}.card{padding:14px}}
 #dc{width:min(520px,94vw)}.ch{border-radius:16px;padding:16px;text-align:left;font-weight:400;line-height:1.4;white-space:normal}.ch b{font-size:16px;display:block;margin-bottom:4px}.ch small{color:var(--mu)}
@@ -172,7 +172,7 @@ dialog{max-width:94vw;max-height:90dvh}.hl{max-height:min(380px,60dvh)}img,svg,c
 <script>
 window.addEventListener('error',e=>{const b=document.getElementById('errb')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errb'}));b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#ff3b30;color:#fff;padding:10px 14px;font:13px/1.4 -apple-system,sans-serif';b.textContent='Błąd skryptu: '+(e.message||e.error)+' (wiersz '+e.lineno+'). ';const c=document.createElement('button');c.textContent='Kopiuj';c.style.cssText='margin-left:8px';c.onclick=()=>{try{navigator.clipboard.writeText(b.firstChild.textContent)}catch(_){}};b.append(c)});
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const K='ng-backtest-v1',CN=['−3','−2','−1','0','1','2','3','+4','+5','+6'];
+const K='ng-backtest-v1'+(sessionStorage.getItem('ng-mode')==='demo'?'-demo':''),CN=['−3','−2','−1','0','1','2','3','+4','+5','+6'];
 let db={e:[],tpl:[],hc:[],s:{spread:0,night:0,near:25}},DL=null,IG=new Set(),IM={},lastRec='';
 const AR=()=>Array(10).fill(''),AK=['c','o','h','l','cl','sz','sc','pw','pq','pe','pv','pp'];
 const blank=()=>({kind:'own',phase:'in',c:AR(),o:AR(),h:AR(),l:AR(),cl:AR(),sz:AR(),sc:AR(),pw:AR(),pq:AR(),pe:AR(),pv:AR(),pp:AR(),tl:[],q:{},sk:{}});
@@ -181,8 +181,8 @@ try{const t=JSON.parse(localStorage.getItem(K));if(t&&Array.isArray(t.e))db={e:t
 let HCD=0;const idbP=new Promise(r=>{try{const q=indexedDB.open('ngdb',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(_){r(null)}});
 const idbGet=async k=>{const d=await idbP;return d?new Promise(r=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):null};
 const idbSet=async(k,v)=>{const d=await idbP;if(!d)return false;return new Promise(r=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})};
-const saveHC=()=>{HCD=0;idbSet('hc',db.hc).then(ok=>{if(!ok)toast('Nie udało się zapisać historii świec')})};
-const save=()=>{STR=null;IND={};DER=null;try{localStorage.setItem(K,JSON.stringify({...db,hc:[]}))}catch(_){}if(HCD)saveHC()};
+const saveHC=()=>{HCD=0;idbSet('hc'+K.slice(14),db.hc).then(ok=>{if(!ok)toast('Nie udało się zapisać historii świec')})};
+const save=()=>{STR=null;IND={};DER=null;try{localStorage.setItem(K,JSON.stringify({...db,hc:[]}))}catch(_){toast('Nie udało się zapisać! Wyeksportuj dane w zakładce „Dane”.')}if(HCD)saveHC()};
 (async()=>{try{DL=await window.claude?.use('downloads')}catch(_){}})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=v=>v===''||v==null||isNaN(v)?null:+v,uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
@@ -470,7 +470,7 @@ function entryToHC(e){if(!e.dt)return;const t0=Date.parse(e.dt);if(isNaN(t0))ret
  if(e.mid&&e.tin){let t=Date.parse(e.tin)+18e5;for(const x of e.mid.toLowerCase().replace(/[^zcgr]/g,'')){const k=fl(t);if(!m.get(k)){m.set(k,{t:k,o:null,h:null,l:null,c:null,k:x==='c'||x==='r'?'r':'g'});ch=1}t+=18e5}}
  if(ch){db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1);HCD=1}}
 $('#hs').onchange=e=>{if(e.target.value)e.target.value=snap(e.target.value)};
-idbGet('hc').then(a=>{if(Array.isArray(a)&&a.length)db.hc=a;else if(db.hc.length){HCD=1;saveHC()}drawHC();render();drawOp();drawDay();loadLatest()});
+idbGet('hc'+K.slice(14)).then(a=>{if(Array.isArray(a)&&a.length)db.hc=a;else if(db.hc.length){HCD=1;saveHC()}drawHC();render();drawOp();drawDay();loadLatest()});
 /* etap 2 */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmtDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return(d?d+' d ':'')+h+' godz. '+m%60+' min'};
@@ -764,3 +764,20 @@ async function chkUpd(){if(Date.now()-lastChk<3e5)return;lastChk=Date.now();try{
 chkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});$('#upd').onclick=()=>location.reload();
 render();drawTpl();calc();loadLatest();
 </script></body></html>
+
+<style>h1{white-space:nowrap}@media(max-width:430px){h1{font-size:17px!important}h1 svg{width:28px;height:28px}}
+#md{border:0;border-radius:22px;padding:24px;width:min(340px,90vw);background:var(--card);color:var(--tx);text-align:center}#md .btn{width:100%;margin-top:10px}
+@media(max-width:430px){.demo h1 svg{display:none}.demo .hd{gap:4px}}.demo #rm{display:none!important}#dmb{color:var(--am);font-weight:700}</style>
+<dialog id="md"><h2>Wybierz tryb</h2><p class="mu">Prawdziwe i demo zapisują się osobno.</p><button class="btn" data-m="real">Moje prawdziwe dane</button><button class="btn s" data-m="demo">Demo (dane testowe)</button></dialog>
+<script>(()=>{
+const q=s=>document.querySelector(s),mode=sessionStorage.getItem('ng-mode'),md=q('#md'),gate=q('#gate'),dm=q('#dm'),bar=dm.parentNode;
+const add=(t,fn)=>{const b=document.createElement('button');b.className='btn s';b.textContent=t;b.onclick=fn;bar.append(b);return b};
+const swap=()=>{sessionStorage.removeItem('ng-mode');location.reload()};
+md.oncancel=e=>e.preventDefault();
+md.onclick=e=>{const m=e.target.dataset.m;if(!m)return;sessionStorage.setItem('ng-mode',m);if(m==='demo')location.reload();else md.close()};
+if(!mode){if(gate&&gate.open)gate.addEventListener('close',()=>md.showModal());else md.showModal()}
+add('Zmień tryb',swap);
+if(mode==='demo'){document.body.classList.add('demo');const b=document.createElement('button');b.id='dmb';b.className='btn s';b.textContent='DEMO';b.onclick=swap;q('h1').after(b);if(!db.e.length)dm.click()}
+else{dm.hidden=true;const old=e=>/^(demo|d2)/.test(e.id),n=db.e.filter(old).length,t='Usuń stare dane testowe ('+n+')';
+if(n)add(t,e=>arm(e.target,t,()=>{db.e=db.e.filter(x=>!old(x));save();location.reload()}))}
+})();</script>
