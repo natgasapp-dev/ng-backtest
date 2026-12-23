@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="15">
+<meta name="app-version" content="16">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -170,6 +170,7 @@ dialog{max-width:94vw;max-height:90dvh}.hl{max-height:min(380px,60dvh)}img,svg,c
 <dialog id="tu"><div id="tut"></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 <script>
+
 window.addEventListener('error',e=>{const b=document.getElementById('errb')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errb'}));b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#ff3b30;color:#fff;padding:10px 14px;font:13px/1.4 -apple-system,sans-serif';b.textContent='Błąd skryptu: '+(e.message||e.error)+' (wiersz '+e.lineno+'). ';const c=document.createElement('button');c.textContent='Kopiuj';c.style.cssText='margin-left:8px';c.onclick=()=>{try{navigator.clipboard.writeText(b.firstChild.textContent)}catch(_){}};b.append(c)});
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const K='ng-backtest-v1'+(sessionStorage.getItem('ng-mode')==='demo'?'-demo':''),CN=['−3','−2','−1','0','1','2','3','+4','+5','+6'];
@@ -202,28 +203,7 @@ const net=e=>{const p=pnl(e);return p==null?null:e.kind==='ideal'?p:p-db.s.sprea
 const hrs=e=>{const a=Date.parse(e.tin),b=Date.parse(e.tout);return isNaN(a)||isNaN(b)||b<a?null:(b-a)/36e5};
 const lab=(k,v)=>(OPT[k].find(x=>x[0]===v)||[])[1];
 const CLP=['willyMax','wrMax','wl0','wl3','wr0','wr3'];
-const NUMF={willyMax:e=>nm(e.willyMax),wrMax:e=>nm(e.wrMax),d:e=>dif(e),wl0:e=>nm(e.wl0),wl3:e=>nm(e.wl3),wr0:e=>nm(e.wr0),wr3:e=>nm(e.wr3)},QN={d:'pts',wl0:'willy',wl3:'willy',wr0:'wr',wr3:'wr'};
 const sd=a=>{a=a.filter(x=>x!=null);if(a.length<2)return 1;const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1};
-function sim(a,b,sc){let s=0,m=0;const qm=k=>(a.q[k]?.5:1)*(b.q[k]?.5:1);
- for(const k in W)if(!IG.has(k)&&a[k]&&b[k]){const w=W[k]*qm(k);m+=w;if(a[k]===b[k])s+=w}
- for(let i=3;i<7;i++){const k='c'+(i-3);if(!IG.has(k)&&a.c[i]&&b.c[i]){const w=qm('c');m+=w;if(a.c[i]===b.c[i])s+=w}}
- for(const k in NUMF){if(IG.has(k))continue;const x=NUMF[k](a),y=NUMF[k](b);if(x!=null&&y!=null){const w=1.5*qm(QN[k]||k);m+=w;s+=w*Math.exp(-Math.abs(x-y)/sc[k])}}
- return m?s/m:null}
-function predict(t,pool){const sc={};for(const k in NUMF)sc[k]=sd(pool.map(e=>NUMF[k](e)));
- const r=pool.map(e=>({e,s:sim(t,e,sc)})).filter(x=>x.s!=null).sort((a,b)=>b.s-a.s);if(!r.length)return null;
- const top=r.slice(0,Math.max(15,Math.ceil(r.length/2)));let u=0,d=0,f=0;
- for(const x of top){const w=x.s**4;x.e.dir==='up'?u+=w:d+=w;if(x.e.fa==='fal')f+=w}
- const ex=r.filter(x=>x.s>.999);
- return{p:(u+.5)/(u+d+1),fa:f/((u+d)||1),n:top.length,close:r.filter(x=>x.s>=.8).length,tot:r.length,ex:ex.length,exUp:ex.length?ex.filter(x=>x.e.dir==='up').length/ex.length:null,best:r[0].s}}
-function sens(t,pool,lead){const P=x=>{const r=predict(x,pool),u=r?r.p:.5;return lead==='up'?u:1-u},b=P(t),o=[];
- for(const k in W)for(const[v,l]of OPT[k])if(v!==t[k])o.push([`${NAME[k]}: ${l.replace(/^[▲▼] /,'')}`,P({...t,[k]:v})-b]);
- for(let i=3;i<7;i++)for(const v of['g','r'])if(t.c[i]!==v)o.push([`Świeca ${i-3}: ${v==='g'?'zielona':'czerwona'}`,P({...t,c:t.c.map((x,j)=>j===i?v:x)})-b]);
- const s=f=>o.filter(f).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,4);return[s(x=>x[1]>.004),s(x=>x[1]<-.004)]}
-function relev(pool){const N=pool.length,out={};if(N<10)return out;const tot=pool.filter(e=>e.dir==='up').length/N;
- const F=[['willy',e=>e.willy],['ema',e=>e.ema],['ema3',e=>e.ema3],['band',e=>e.band],['wr',e=>e.wr],['c0',e=>e.c[3]],['c1',e=>e.c[4]],['c2',e=>e.c[5]],['c3',e=>e.c[6]],['cm3',e=>e.c[0]],['cm2',e=>e.c[1]],['cm1',e=>e.c[2]],['cp4',e=>e.c[7]],['cp5',e=>e.c[8]],['cp6',e=>e.c[9]]];
- for(const k of['willyMax','wrMax','d']){const v=pool.map(e=>NUMF[k](e)).filter(x=>x!=null).sort((a,b)=>a-b),m=v[Math.floor(v.length/2)];if(v.length>=10)F.push([k,e=>{const x=NUMF[k](e);return x==null?'':x>=m?'hi':'lo'}])}
- for(const[k,f]of F){const g={};pool.forEach(e=>{const v=f(e);if(v)(g[v]=g[v]||[]).push(e.dir==='up')});const G=Object.values(g),n=G.reduce((a,x)=>a+x.length,0);if(n<10)continue;out[k]=G.reduce((a,x)=>a+x.length/n*Math.abs(x.filter(Boolean).length/x.length-tot),0)}
- return out}
 /* zasady */
 function rule(e){const buy=e.band==='green',sell=e.band==='red';if(!buy&&!sell)return{sig:null,ch:[]};
  const col=buy?'g':'r',w=buy?'zielona':'czerwona';
@@ -240,7 +220,6 @@ function learn(pool,t){const rows=pool.map(e=>({o:CF(e),y:e.dir===t})),cand=new 
  return best}
 const CLN=(k,v)=>/^c\d$/.test(k)?`Świeca ${k[1]}: ${v==='g'?'zielona':'czerwona'}`:`${NAME[k]}: ${lab(k,v)}`;
 const ruleTxt=b=>b?b.ch.map(c=>CLN(...c.split('='))).join(' + '):'brak wzorca';
-const matches=(b,o)=>b&&b.ch.every(c=>{const[k,v]=c.split('=');return o[k]===v});
 const poolOf=()=>{const der=getDer(),have=new Set(der.map(e=>e.dt));let p=db.e.filter(e=>e.dir&&e.phase!=='out'&&e.kind!=='ideal'&&!have.has(e.dt));if(!p.length)p=db.e.filter(e=>e.dir&&e.phase!=='out'&&!have.has(e.dt));return der.concat(p)};
 function rec(pos,pu){const th=.65,L=pu,S=1-pu,pc=x=>Math.round(x*100)+'%',W2=['Przerwa, poczekaj chwilę','Brak wyraźnej przewagi',''];
  if(pos==='long')return S>=th?['Odwróć na Short','Szansa na spadek '+pc(S),'bad']:L>=th?['Trzymaj Long','Szansa na wzrost '+pc(L),'ok']:W2;
@@ -258,81 +237,12 @@ const grp=(i,t,c,inner,k)=>`<div class="grp stp" style="--c:${c}">${secH(i,t,k)}
 const seg=k=>`<div class="f fc"${nd(k)}>${hd(k,LBL[k])}<div class="seg" data-k="${k}">${OPT[k].map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>`;
 const inp=(k,l,t='number',p='')=>`<div class="f fc"${nd(k)}>${hd(k,l)}<input data-k="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} ${CLP.includes(k)?'min="-100" max="0"':''} ${t==='datetime-local'?'step="1800"':''} placeholder="${p}"></div>`;
 const ohl=(st,i)=>{const o=nm(st.o[i]),c=nm(st.cl[i]);if(o!=null&&c!=null)st.c[i]=c>=o?'g':'r'};
-function fillOHLC(st,t){t.split(/\r?\n/).filter(x=>x.trim()).slice(0,10).forEach((ln,i)=>{const p=(/[\t;]/.test(ln)?ln.split(/[\t;]/):/\s/.test(ln.trim())?ln.trim().split(/\s+/):ln.split(',')).map(x=>x.trim().replace(',','.')).filter(x=>x!=='');if(p.length<4)return;[st.o[i],st.h[i],st.l[i],st.cl[i]]=p.slice(0,4).map(x=>nm(x)??'');ohl(st,i)})}
-const num2=(i,k0,k3,ka,p)=>{const k=i===3?k0:i===6?k3:null;return`<input ${k?`data-k="${k}"`:`data-pc="${ka}" data-i="${i}"`} type="number" step="any" inputmode="decimal" min="-100" max="0" placeholder="${p}" title="${p}">`};
-const sel2=(i,k0,k3,ka,o,p)=>{const k=i===3?k0:i===6?k3:null;return`<select ${k?`data-k="${k}"`:`data-pc="${ka}" data-i="${i}"`} title="${p}"><option value="">${p}</option>${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`};
-const DTL=i=>`<div class="dtl">${num2(i,'willyMax','wl3','pw','%R Willy')}${num2(i,'wrMax','wr3','pq','%R Williams')}${sel2(i,'ema','ema3','pe',EM,'EMA vs %R')}${sel2(i,'vol',null,'pv',OPT.vol,'Wolumen vs podświeczka')}${sel2(i,null,null,'pp',[['lo','Niższa'],['eq','Taka sama'],['hi','Wyższa']],'Podświeczka vs poprzednia')}</div>`;
-const num3=(k,p)=>`<input data-k="${k}" type="number" step="any" inputmode="decimal" placeholder="${p}" title="${p}" style="margin-bottom:4px">`;
-const PT=i=>i===3?num3('pA','Punkt A: tu świeca 0 dotknęła'):i===6?num3('pB','Punkt B: zakończenie świecy 3')+num3('diff','Różnica (auto)'):'';
-const OHL=()=>`<div class="vmb"><button type="button" data-dm="0">Informacje tylko do świec 0 i 3</button><button type="button" data-dm="1">Informacje do każdej świecy</button></div><details><summary>Szczegóły świec: ceny i wskaźniki</summary><p class="mu sm">Wpisz ceny każdej świecy. „Na ile” to zmiana ceny świecy: zamknięcie minus otwarcie. Liczy się sama, możesz ją nadpisać.</p><div class="cs">${CN.map((n,i)=>`<div class="f fc oc${i>2&&i<7?' gold':''}" data-ci="${i}"${i===3||i===6?' data-need="pts"':''} style="width:108px;flex:none"><div class="lb">Świeca ${n}</div>${[['o','Otwarcie'],['h','Najwyżej'],['l','Najniżej'],['cl','Zamknięcie'],['sz','Na ile']].map(([k,p])=>`<input data-pc="${k}" data-i="${i}" type="number" step="any" inputmode="decimal" placeholder="${p}" title="${p}" style="margin-bottom:4px">`).join('')}${PT(i)}${DTL(i)}</div>`).join('')}</div></details>`;
-const formHTML=full=>`${full===false?seg('pos'):full==='x'?'<div class="sec" style="margin-top:22px;font-size:18px">Dane z momentu wyjścia</div>':''}
-${secH('candle','Świece','c')}<p class="mu sm">Złote 0–3, po trzy w tył i w przód. Klikaj: zielona, czerwona, pusta.</p><input data-qc placeholder="Szybko: z = zielona, c = czerwona, . = pusta, np. zczzcczzc" style="margin-bottom:8px"><div class="f"><div class="cs" data-need="c">${CN.map((n,i)=>`<div class="cd${i>2&&i<7?' gold':''}"><button type="button" data-c="${i}" aria-label="Świeca ${n}"></button>${n}</div>`).join('')}</div></div>${OHL()}
-${grp('willy','The Willy','var(--bl)',seg('willy')+inp('willyMax','Maks. przed odwróceniem (od −100 do 0)')+inp('wl0','Wartość na świecy 0')+inp('wl3','Wartość na świecy 3')+inp('wt','Ile razy dotknęło zera')+inp('zh','Godziny zera, np. 14:30, 15:10','text'))}
-${grp('wr','Williams %R','var(--pu)',seg('wr')+inp('wrMax','Maks. przed odwróceniem (od −100 do 0)')+inp('wr0','Wartość na świecy 0')+inp('wr3','Wartość na świecy 3'))}
-${grp('ema','EMA i banda','var(--am)',seg('ema')+seg('ema3')+seg('band'))}
-${grp('pts','Punkty','var(--mu)',inp('pA','Punkt A: tu świeca 0 dotknęła')+inp('pB','Punkt B: tu się zakończyło')+inp('diff','Różnica (auto, możesz nadpisać)'),'pts')}
-${full===true?grp('star','Wpis','var(--gold)',seg('kind')+seg('phase')+seg('mode')+inp('dt','Data i godzina: początek świecy 3','datetime-local')+seg('dir')+seg('fa'))+'<div class="tr">'+grp('me','Transakcja','var(--g)',seg('act')+inp('tin','Wejście: data i godzina','datetime-local')+inp('tout','Wyjście: data i godzina','datetime-local')+inp('pin','Cena wejścia')+inp('pout','Cena wyjścia')+inp('pnl','Zysk / strata (auto z cen)')+inp('nights','Liczba nocy overnight')+inp('weekend','Zmiana przez weekend')+inp('note','Notatka','text'))+'</div>':''}`;
-const TLB=()=>`<div class="f fc">${hd('tl','Dotknięcia po kolei')}<div class="tags" data-tl-list></div><div class="bar" style="margin-top:8px"><button type="button" class="btn s" data-tl="f">+ Fałszywe (poszło dalej)</button><button type="button" class="btn s" data-tl="r">+ Odwrócenie</button><button type="button" class="btn s" data-tl="x">Cofnij</button></div></div>`;
-const formHTML2=full=>`${full===false?seg('pos'):full==='x'?'<div class="sec" style="margin-top:22px;font-size:18px">Dane z momentu wyjścia</div>':''}
-<div class="vmb"><button type="button" data-vm="all">Wszystko widać</button><button type="button" data-vm="step">Po kolei</button></div>
-<div class="stp">${secH('candle','Świece i podświeczki','c')}<p class="mu sm">Złote to świece 0–3, po trzy w tył i w przód. Klikaj: zielona, czerwona, pusta. Pod każdą świecą jest jej podświeczka (mały przycisk pod świecą).</p><input data-qc placeholder="Szybko: z = zielona, c = czerwona, . = pusta" style="margin-bottom:8px"><input data-qs placeholder="Podświeczki szybko: z/c po kolei" style="margin-bottom:8px"><div class="f"><div class="cs" data-need="c">${CN.map((n,i)=>`<div class="cd${i>2&&i<7?' gold':''}"><button type="button" data-c="${i}" aria-label="Świeca ${n}"></button><button type="button" data-sc="${i}" aria-label="Podświeczka ${n}" title="Podświeczka świecy ${n}"></button>${n}<button type="button" class="dots" data-od="${i}" aria-label="Szczegóły świecy ${n}">⋯</button></div>`).join('')}</div></div>${OHL()}</div>
-${grp('willy','The Willy: okno %R (czarna linia)','var(--bl)',seg('willy')+inp('wflat','Przez ile świec płasko')+inp('wbounce','Ile razy się odbiło')+seg('band')+inp('willyMax','Ile wynosiło %R przy zamknięciu świecy 0 (od −100 do 0)')+inp('wl3','Ile wynosiło %R przy zamknięciu świecy 3 (od −100 do 0)')+seg('ema')+seg('ema3')+TLB())}
-${grp('wr','Williams %R: osobne okno (czarna linia)','var(--pu)',seg('wr')+inp('wrMax','Ile wynosiło %R przy zamknięciu świecy 0 (od −100 do 0)')+inp('wr3','Ile wynosiło %R przy zamknięciu świecy 3 (od −100 do 0)'))}
-${grp('band','Wolumen','var(--mu)',seg('vol'))}
-
-${full===true?grp('star','Wpis','var(--gold)',seg('kind')+seg('phase')+seg('mode')+inp('t0','Data i godzina początku świecy 0 (wejście), tylko :00 i :30','datetime-local')+inp('dt','Początek świecy 3 (liczy się sama)','datetime-local')+seg('dir')+seg('fa'))+'<div class="tr">'+grp('me','Transakcja: najpierw wejście i wyjście','var(--g)',inp('tin','Wejście: data i godzina','datetime-local')+inp('pin','Cena wejścia')+inp('tout','Wyjście: data i godzina','datetime-local')+inp('pout','Cena wyjścia')+inp('tx0','Początek świecy 0 (wyjście)','datetime-local')+seg('act')+inp('qty','Ilość (kontrakty)')+inp('pnl','Zysk / strata (auto z cen)')+inp('nights','Liczba nocy overnight')+inp('weekend','Zmiana przez weekend')+inp('mid','Kolory świec między wejściem a wyjściem (z/c)','text')+inp('note','Notatka','text'))+'</div>':''}
-<div class="bar stn" hidden><button type="button" class="btn s" data-sn="-1">‹ Wstecz</button><span class="mu stc"></span><button type="button" class="btn" data-sn="1">Dalej ›</button></div>`;
 const empty=(st,k)=>k==='c'?[3,4,5,6].some(i=>!st.c[i]):k==='pts'?nm(st.pA)==null||nm(st.pB)==null:OPT[k]?!st[k]:nm(st[k])==null;
-function mount(el,full,st,on){
- let sm=false,si=0;el.innerHTML=formHTML2(full);
- const paint=()=>{
-  $$('.seg',el).forEach(s=>$$('button',s).forEach(b=>b.classList.toggle('on',String(st[s.dataset.k]??'')===b.dataset.v)));
-  $$('[data-c]',el).forEach(b=>b.className=st.c[b.dataset.c]||'');
-  $$('[data-sc]',el).forEach(b=>b.className=st.sc[b.dataset.sc]||'');
-  {const tl=$('[data-tl-list]',el);if(tl)tl.innerHTML=(st.tl||[]).map((v,j)=>`<span class="bd ${v==='r'?'v-up':'v-plaskie'}">${j+1}. ${v==='r'?'odwrócenie':'fałszywe'}</span>`).join('')||'<span class="mu sm">Brak</span>'}
-  {const stp=$$('.stp',el).filter(x=>!x.closest('.tr[hidden]')),un=[];stp.forEach(s=>{const f=s.classList.contains('grp')?$$(':scope>.grid>.fc',s):[];if(f.length>1)f.forEach(x=>un.push([s,x]));else un.push([s,null])});si=Math.max(0,Math.min(si,un.length-1));const cur=un[si]||[];stp.forEach(s=>{s.hidden=!!(sm&&cur[0]!==s);$$(':scope>.grid>.fc',s).forEach(x=>{x.hidden=!!(sm&&cur[0]===s&&cur[1]&&x!==cur[1])})});$('.stn',el).hidden=!sm;$('.stc',el).textContent=`Pytanie ${si+1} z ${un.length}`;$$('[data-vm]',el).forEach(b=>b.classList.toggle('on',(b.dataset.vm==='step')===sm))}
-  $$('[data-dm]',el).forEach(b=>b.classList.toggle('on',(b.dataset.dm==='1')===el.classList.contains('dm')));
-  $$('[data-q]',el).forEach(b=>{const u=!!st.q[b.dataset.q];b.classList.toggle('un',u);$('span',b).textContent=u?'Niepewne':'Pewne';$('use',b).setAttribute('href',u?'#wa':'#ok')});
-  $$('[data-s]',el).forEach(b=>{const u=!!st.sk[b.dataset.s];b.classList.toggle('on',u);b.textContent=u?'Pominięte':'Pomiń'});
-  $$('[data-need]',el).forEach(x=>x.classList.toggle('need',!st.sk[x.dataset.need]&&empty(st,x.dataset.need)));
-  $$('input[data-k],select[data-k]',el).forEach(i=>{if(i!==document.activeElement)i.value=st[i.dataset.k]??''});
-  $$('[data-pc]',el).forEach(i=>{if(i!==document.activeElement)i.value=st[i.dataset.pc][i.dataset.i]??''});
-  $$('[data-pc=sz]',el).forEach(i=>{const x=nm(st.o[i.dataset.i]),y=nm(st.cl[i.dataset.i]);i.placeholder=x!=null&&y!=null?'auto: '+(+(y-x).toFixed(4)):'Na ile'});
-  const a=nm(st.pA),b=nm(st.pB);$('[data-k=diff]',el).placeholder=a!=null&&b!=null?`auto: ${+(b-a).toFixed(4)} (|${+Math.abs(b-a).toFixed(4)}|)`:'auto';
-  const pn=$('[data-k=pnl]',el);if(pn){const x=autoPnl(st);pn.placeholder=x!=null?'auto: '+x:'auto z cen'}
- };
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.closest('.seg'),d=b.dataset;
-  if(s){const k=s.dataset.k;st[k]=String(st[k])===d.v&&k!=='kind'&&k!=='phase'&&k!=='mode'?'':d.v;if(st[k])st.sk[k]=0}
-  else if(d.c!=null){const i=d.c;st.c[i]={'':'g',g:'r',r:''}[st.c[i]||'']}
-  else if(d.q){st.q[d.q]=st.q[d.q]?0:1}else if(d.i){toast(INFO[d.i]||'')}else if(d.vm){sm=d.vm==='step';si=0}else if(d.sn){si+=+d.sn}else if(d.tl){st.tl=st.tl||[];if(d.tl==='x')st.tl.pop();else st.tl.push(d.tl)}else if(d.sc!=null){const i=d.sc;st.sc[i]={'':'g',g:'r',r:''}[st.sc[i]||'']}else if(d.dm!=null){el.classList.toggle('dm',d.dm==='1')}else if(d.od!=null){const dd=$('details',el);dd.open=true;const c=$('.oc[data-ci="'+d.od+'"]',el);if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
-  else if(d.s){const k=d.s;st.sk[k]=st.sk[k]?0:1;if(st.sk[k]){if(k==='pts')st.pA=st.pB=st.diff='';else if(k!=='c')st[k]=''}}
-  else if(d.fill!=null){fillOHLC(st,$('[data-paste]',el).value)}
-  else return;paint();on()};
- el.oninput=e=>{const i=e.target,d=i.dataset;
-  if(d.qc!=null){const s=i.value.toLowerCase();for(let j=0;j<10;j++)st.c[j]={z:'g',c:'r'}[s[j]]||''}else if(d.qs!=null){const s=i.value.toLowerCase();for(let j=0;j<10;j++)st.sc[j]={z:'g',c:'r'}[s[j]]||''}else if(d.pc){let v=i.value;if((d.pc==='pw'||d.pc==='pq')&&v!==''){const c=Math.max(-100,Math.min(0,+v));if(c!==+v){v=String(c);i.value=v}}st[d.pc][d.i]=v;if(d.pc==='o'||d.pc==='cl')ohl(st,+d.i)}
-  else if(d.k){let v=i.type==='number'?(i.value===''?'':+i.value):i.value;if(CLP.includes(d.k)&&v!==''){const c=Math.max(-100,Math.min(0,v));if(c!==v){v=c;i.value=c}}st[d.k]=v;if(v!=='')st.sk[nk(d.k)]=0}
-  paint();on()};
- el.onchange=e=>{const i=e.target;if(i.type==='datetime-local'&&i.value){const v=snap(i.value);i.value=v;const k=i.dataset.k;st[k]=v;if(k==='t0'){st.dt=fl(Date.parse(v)+27e5);pullHC(st,v)}else if(k==='tx0'&&st.x){pullHC(st.x,v);if(PX)PX()}paint();on()}};paint();return paint}
+function mount(el,full,st,on){}
 /* aktualna transakcja */
 const T=blank();let pT;
-function calc(){
- const pool=poolOf(),o=$('#res'),rv=relev(pool);IG=new Set([...(db.s.ign||[]),...($('#ig').checked?Object.keys(rv).filter(k=>rv[k]<.04):[])]);
- const p=predict(T,pool);
- if(!p){o.innerHTML='<p class="mu">Wpisz dane aktualnej transakcji. Potrzebna jest też historia: dodaj wpisy albo załaduj dane testowe w zakładce Dane.</p>';lastRec='';setFb('');drawK(null);return}
- const up=p.p,lead=up>=.5?'up':'down',lp=Math.round((lead==='up'?up:1-up)*100),C=2*Math.PI*52,[pl,mi]=sens(T,pool,lead),R=rec(T.pos,up),ur=rule(T),L=[learnH(pool,'up'),learnH(pool,'down')],cf=CF(T),rs=ruleStat(pool);drawK(up);lastRec=R[0];setFb(`<span><b>${lp}% ${lead==='up'?'w górę':'w dół'}</b> <span class="mu">${R[0]}</span></span>`);
- const li=(a,k)=>a.length?`<ul>${a.map(([t,d])=>`<li><span>${t}</span><b class="${k}">${d>0?'+':''}${Math.round(d*100)}%</b></li>`).join('')}</ul>`:'<p class="mu">Brak wyraźnych czynników.</p>';
- const lm=b=>b?`<li><span>${ruleTxt(b)} → ${b.t==='up'?'w górę':'w dół'}${matches(b,cf)?' <b class="pos">(pasuje)</b>':''}</span><b>${b.tn<10?'za mało danych (n='+b.tn+')':Math.round(b.th/b.tn*100)+'% na nowszych (n='+b.tn+')'}</b></li>`:'';
- const fa=pool.some(e=>e.fa);
- o.innerHTML=`${LIVE.stage?`<p><span class="bd v-plaskie">${LIVE.stage==='revd'?'Dane prawdopodobnego odwrócenia':'Dane środkowe'}</span></p>`:''}<svg class="gg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--r)" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--g)" stroke-width="11" stroke-dasharray="${C*up} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" class="gp">${lp}%</text><text x="60" y="80" text-anchor="middle" class="gl2">${lead==='up'?'▲ w górę':'▼ w dół'}</text></svg>
-<div class="pr"><span class="bd v-up"><svg class="i"><use href="#up"/></svg>W górę ${Math.round(up*100)}%</span><span class="bd v-down"><svg class="i"><use href="#dn"/></svg>W dół ${Math.round((1-up)*100)}%</span>${p.best>.999?'<span class="bd v-gold">100% pewności dopasowania</span>':`<span class="bd">Dopasowanie ${Math.round(p.best*100)}%</span>`}</div>
-<div class="rec ${R[2]}"><b>${R[0]}</b>${R[1]}</div>${summ(up,ur,L,cf)}
-${p.ex?`<p class="mu">Identycznych wpisów w statystykach: ${p.ex}, z czego ${Math.round(p.exUp*100)}% poszło w górę.</p>`:''}
-<p class="mu">Na podstawie ${p.n} najbliższych wpisów z ${p.tot}. Bardzo podobnych (od 80%): ${p.close}.${p.close<5?' Mało dokładnych dopasowań, więc to najbliższe podobieństwa.':''}${fa?` Ryzyko fałszywego alarmu: ${Math.round(p.fa*100)}%.`:''}</p>
-<h3>Twoja zasada</h3>${db.s.rnote?`<p class="mu sm">Dodatkowe zasady: ${esc(db.s.rnote)}</p>`:''}${ur.ch.length?`<ul>${ur.ch.map(([t,v])=>`<li><span>${t}</span><b class="${v?'pos':v===false?'neg':'mu'}">${v?'✓':v===false?'✗':'?'}</b></li>`).join('')}</ul><p><span class="bd ${ur.sig?(ur.sig==='buy'?'v-up':'v-down'):''}">${ur.sig?(ur.sig==='buy'?'Sygnał: KUP':'Sygnał: SPRZEDAJ'):'Brak sygnału'}</span> <span class="mu">Historycznie trafność: ${rs.n?Math.round(rs.h/rs.n*100)+'% (n='+rs.n+')':'–'}</span></p>`:'<p class="mu">Wybierz dotknięcie bandy, żeby sprawdzić zasadę.</p>'}
-<h3>Strategie z danych</h3>${strNow(cf)}<h3>Zasada z danych</h3><ul>${lm(L[0])}${lm(L[1])}</ul><p class="mu sm">Zasada jest uczona na starszych 70% wpisów, a trafność liczona na nowszych 30%. Poniżej 10 wpisów w teście nie pokazuję procentu.</p>
-<h3 class="pos">Co zwiększyłoby szanse</h3>${li(pl,'pos')}<h3 class="neg">Co zmniejszyłoby szanse</h3>${li(mi,'neg')}
-<h3>Które dane mają znaczenie</h3><p class="mu sm">Pokazuje też świece poza 0–3. Jeśli są „bez znaczenia”, to szum.</p>${recC(rv)}<ul>${Object.entries(rv).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li style="background:linear-gradient(90deg,color-mix(in srgb,var(--bl) 22%,var(--bg)) ${Math.min(100,Math.round(v*400))}%,var(--bg) ${Math.min(100,Math.round(v*400))}%)"><span>${RN[k]}</span><b class="${v<.04?'mu':'pos'}">${v<.04?'bez znaczenia':'wpływ '+Math.round(v*100)+'%'}</b></li>`).join('')||'<li class="mu">Za mało danych (min. 10 wpisów)</li>'}</ul>`}
-function drawTpl(){$('#tpl').innerHTML=db.tpl.length?`<ul>${db.tpl.map(t=>`<li><span>${esc(t.n)}</span><span class="act"><button data-lo="${t.id}">Wczytaj</button><button data-dl="${t.id}">Usuń</button></span></li>`).join('')}</ul>`:'<p class="mu">Brak. Wpisz dane i kliknij „Zapisz jako szablon”.</p>'}
+function calc(){}
+function drawTpl(){}
 $('#tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lo){const t=db.tpl.find(x=>x.id===b.dataset.lo);Object.keys(T).forEach(k=>delete T[k]);Object.assign(T,norm(JSON.parse(JSON.stringify(t.s))));pT();calc()}else if(b.dataset.dl){db.tpl=db.tpl.filter(x=>x.id!==b.dataset.dl);save();drawTpl()}};
 $('#tsv').onclick=()=>{db.tpl.unshift({id:uid(),n:`Szablon ${nowS().replace('T',' ')}${lastRec?' · '+lastRec:''}`,s:JSON.parse(JSON.stringify(T))});save();drawTpl();toast('Zapisano szablon')};
 /* historia */
@@ -342,57 +252,30 @@ $('#fl').innerHTML=`<div class="f"><label>Rodzaj wpisów</label><select data-f="
 $('#fl').oninput=e=>{const k=e.target.dataset.f;if(k){if(k==='view')V=e.target.value;else F[k]=e.target.value;render()}};
 $('#asc').onclick=e=>{F.asc=!F.asc;e.target.textContent=F.asc?'↑ Rosnąco':'↓ Malejąco';render()};
 const filt=()=>db.e.filter(e=>['dir','willy','ema','band','wr','fa','phase'].every(k=>F[k]==='all'||e[k]===F[k])&&(F.uns==='all'||(Object.values(e.q).some(Boolean)?'u':'s')===F.uns)&&(!F.day||(e.dt||'').startsWith(F.day))&&(F.dmin===''||(dif(e)??-1e9)>=+F.dmin)&&(F.dmax===''||(dif(e)??1e9)<=+F.dmax)&&(!F.q||(e.note||'').toLowerCase().includes(F.q.toLowerCase())));
-const KEY={dt:e=>e.dt||'',d:e=>dif(e),willyMax:e=>nm(e.willyMax),wrMax:e=>nm(e.wrMax),net};
 const AC={long:'v-long',short:'v-short',skip:'v-skip'};
 const r3=x=>x==null?'–':+(+x).toFixed(3),sg=x=>(x>0?'+':'')+(+x.toFixed(2)),cl=x=>x>0?'pos':x<0?'neg':'';
 const wn='<svg class="i" style="color:var(--am)"><use href="#wa"/></svg>';
 const tg=(k,v,q)=>v?`<span class="bd ${k==='willy'?'gw':k==='wr'?'gp':''}">${q?wn:''}${NAME[k]}: ${lab(k,v)}</span>`:'';
 const hasX=x=>x&&(x.c.some(Boolean)||['willy','wr','ema','ema3','band'].some(k=>x[k]));
 const xrow=x=>`<div style="margin-top:8px"><span class="mu sm">Wyjście: </span>${x.c.map((v,j)=>`<span class="kc"><i class="k ${v}${j>2&&j<7?' gold':''}"></i><i class="ks ${x.sc&&x.sc[j]||''}"></i></span>`).join('')}<div class="tags" style="margin-top:6px">${tg('willy',x.willy)}${tg('wr',x.wr)}${tg('ema',x.ema)}${tg('ema3',x.ema3)}${tg('band',x.band)}</div></div>`;
-const near=e=>{const q=IM[e.dt],p=net(e),i=q&&pnl(q);return e.kind!=='ideal'&&p!=null&&i!=null&&i>0&&i>p&&i-p<=(db.s.near??25)/100*i};
-const VF={all:()=>true,mine:e=>e.kind!=='ideal',best:e=>e.kind==='ideal'||e.kind==='both',both:e=>e.kind==='both',near};let V='all';
+const near=e=>{const q=IM[e.dt],p=net(e),i=q&&pnl(q);return e.kind!=='ideal'&&p!=null&&i!=null&&i>0&&i>p&&i-p<=(db.s.near??25)/100*i};let V='all';
 function row(e){const n=net(e),ideal=e.kind==='ideal',h=hrs(e);return`<article class="card row ${e.dir||''}"><div><div class="tags" style="margin-bottom:8px"><b>${esc((e.dt||'').replace('T',' '))||'bez daty'}</b>${ideal?'<span class="bd v-gold"><svg class="i"><use href="#ic-star"/></svg>Idealny</span>':'<span class="bd v-own"><svg class="i"><use href="#ic-me"/></svg>Mój</span>'}${e.kind==='both'?'<span class="bd v-gold">★ też idealny</span>':''}${e.phase==='out'?'<span class="bd">Wyjście</span>':''}${e.mode==='start'?'<span class="bd">Tylko start</span>':''}${e.dir?`<span class="bd v-${e.dir}"><svg class="i"><use href="#${e.dir==='up'?'up':'dn'}"/></svg>${e.dir==='up'?'Góra':'Dół'}</span>`:''}${e.act?`<span class="bd ${AC[e.act]}">${lab('act',e.act)}</span>`:''}${e.fa==='fal'?'<span class="bd v-fal">Fałszywy alarm</span>':''}</div>
 <div style="margin-bottom:8px">${e.c.map((v,j)=>`<span class="kc"><i class="k ${v}${j>2&&j<7?' gold':''}"></i><i class="ks ${e.sc&&e.sc[j]||''}"></i></span>`).join('')}${e.q.c?wn:''}</div>${candSVG(e)}
 <div class="tags">${tg('willy',e.willy,e.q.willy)}${tg('wr',e.wr,e.q.wr)}${tg('ema',e.ema,e.q.ema)}${tg('ema3',e.ema3)}${tg('band',e.band,e.q.band)}</div>${hasX(e.x)?xrow(e.x):''}
 <div class="n" style="margin-top:8px"><span>Δ ${r3(dif(e))}${e.q.pts?wn:''}</span><span>Willy maks. ${r3(nm(e.willyMax))}${e.q.willyMax?wn:''}</span><span>%R maks. ${r3(nm(e.wrMax))}${e.q.wrMax?wn:''}</span>${e.tl&&e.tl.length?`<span>Dotknięcia: ${e.tl.map(v=>v==='r'?'odwr.':'fałsz.').join(' → ')}</span>`:''}${nm(e.wflat)?`<span>Płasko ${e.wflat} św.</span>`:''}${nm(e.wbounce)?`<span>Odbić ${e.wbounce}</span>`:''}${h!=null?`<span>Czas ${+h.toFixed(1)} godz.</span>`:''}${nm(e.nights)?`<span>Noce: ${e.nights}</span>`:''}</div>${e.note?`<div class="mu" style="margin-top:6px">${esc(e.note)}</div>`:''}</div>
 <div><div class="pl ${cl(n)}">${n==null?'–':sg(n)}</div>${V==='near'?`<div class="mu" style="text-align:right;font-size:12px">brakło ${sg(pnl(IM[e.dt])-pnl(e))}</div>`:''}<div class="act hid" style="margin-top:8px"><button class="tg" data-tg>⋯ Opcje</button><button data-ed="${e.id}">Edytuj</button>${hasX(e.x)?`<button data-cp="${e.id}">Wyjście → nowy wpis</button>`:''}<button data-del="${e.id}">Usuń</button></div></div></article>`}
-const zhs=a=>{const c={};a.forEach(e=>[...String(e.zh||'').matchAll(/(\d{1,2}):\d{2}/g)].forEach(m=>{c[+m[1]]=(c[+m[1]]||0)+1}));return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([h,n])=>`${String(h).padStart(2,'0')}:00 (${n}×)`).join(', ')||'–'};
-function stats(rows){
- const v=rows.map(net).filter(x=>x!=null).sort((a,b)=>a-b),n=v.length;if(!n)return'<p class="mu">Brak wpisów z wynikiem w tym widoku.</p>';
- const S=a=>a.reduce((x,y)=>x+y,0),sum=S(v),mean=sum/n,med=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2,win=v.filter(x=>x>0),gl=-S(v.filter(x=>x<0)),sdv=Math.sqrt(S(v.map(x=>(x-mean)**2))/n);
- const wk=rows.map(e=>nm(e.weekend)).filter(x=>x!=null),dr=rows.filter(e=>e.dir),up=Math.round(dr.filter(e=>e.dir==='up').length/(dr.length||1)*100),hh=rows.map(hrs).filter(x=>x!=null),wt=rows.map(e=>nm(e.wt)).filter(x=>x!=null),fa=rows.filter(e=>e.fa);
- const cost=S(rows.filter(e=>e.kind!=='ideal'&&pnl(e)!=null).map(e=>db.s.spread+(nm(e.nights)||0)*db.s.night));
- const X=(l,x,k)=>`<div class="t"><small>${l}</small><b class="${k||''}">${x}</b></div>`;
- const ok=n<10?['v-plaskie','Za mało danych (n='+n+')']:mean>0&&med>0?['v-up','Strategia się potwierdza']:mean>0||med>0?['v-plaskie','Wynik niejednoznaczny']:['v-down','Strategia się nie potwierdza'];
- const avg=hh.length?S(hh)/hh.length:null;
- return`<p><span class="bd ${ok[0]}">${ok[1]}</span></p><div class="st">${X('Skuteczność (success rate)',Math.round(win.length/n*100)+'%',win.length/n>=.5?'pos':'neg')}${X('Wpisy',n)}${X('Suma netto',sg(sum),cl(sum))}${X('Średnia',sg(mean),cl(mean))}${X('Mediana',sg(med),cl(med))}${X('Najlepszy',sg(v[n-1]),cl(v[n-1]))}${X('Najgorszy',sg(v[0]),cl(v[0]))}${X('Profit factor',gl?(S(win)/gl).toFixed(2):'∞')}${X('Odch. std.',sg(sdv).replace('+',''))}${X('Koszty (spread + noce)','−'+(+cost.toFixed(2)),'neg')}${X('Śr. czas transakcji',avg==null?'–':`${(avg/24).toFixed(1)} dni (${avg.toFixed(1)} godz.)`)}${X('Najczęstsze godziny zera',zhs(rows))}${X('Śr. dotknięć zera',wt.length?(S(wt)/wt.length).toFixed(1):'–')}${X('Śr. zmiana weekend',wk.length?sg(S(wk)/wk.length):'–')}${X('Góra / Dół',dr.length?up+'% / '+(100-up)+'%':'–')}${X('Fałszywe alarmy',fa.length?Math.round(fa.filter(e=>e.fa==='fal').length/fa.length*100)+'%':'–')}</div>${zhChart(rows)}`}
 const agg=(rows)=>{const v=rows.map(net).filter(x=>x!=null).sort((a,b)=>a-b),n=v.length;if(!n)return'<small class="mu">brak danych</small>';const s=v.reduce((a,b)=>a+b,0);return`<b class="${cl(s)}">${sg(s)}</b><div class="n"><span>śr. ${sg(s/n)}</span><span>med. ${sg(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2)}</span><span><b>skuteczność ${Math.round(v.filter(x=>x>0).length/n*100)}%</b></span><span>n=${n}</span></div>`};
 function cmp(rows){const own=rows.filter(e=>e.kind!=='ideal'),idl=rows.filter(e=>e.kind==='ideal'),nr=own.filter(near),pc=(h,n)=>n?Math.round(h/n*100)+'% (n='+n+')':'–';
  const pr=own.filter(e=>IM[e.dt]&&e.act&&IM[e.dt].act),same=pr.filter(e=>e.act===IM[e.dt].act).length,pool=poolOf(),rs=ruleStat(pool),L=[learnH(pool,'up'),learnH(pool,'down')].filter(Boolean),lost=own.filter(e=>IM[e.dt]&&pnl(e)!=null&&pnl(IM[e.dt])!=null).reduce((a,e)=>a+pnl(IM[e.dt])-pnl(e),0);
  return`<div class="t"><small>Mój system (netto)</small>${agg(own)}</div><div class="t"><small>Idealnie</small>${agg(idl)}</div><div class="t"><small>Zgodność mojej akcji z idealną</small><b>${pc(same,pr.length)}</b><div class="n"><span>utracone vs ideał ${sg(lost)}</span></div></div><div class="t"><small>Blisko (brakło do ${db.s.near??25}% idealnego)</small><b>${nr.length}</b></div><div class="t"><small>Moja zasada: trafność</small><b>${rs.n&&rs.n<10?`za mało danych (n=${rs.n})`:pc(rs.h,rs.n)}</b><div class="n"><span>fałszywe alarmy: ${rs.n-rs.h}</span></div></div><div class="t"><small>Zasada z danych: trafność na nowszych wpisach</small>${L.length?L.map(b=>`<div class="n"><span>${ruleTxt(b)} → ${b.t==='up'?'w górę':'w dół'}: <b>${b.tn<10?`za mało danych (n=${b.tn})`:pc(b.th,b.tn)}</b></span></div>`).join(''):'<b>–</b>'}</div>`}
 let CM=new Date();CM.setDate(1);
-function drawCal(rows){
- const y=CM.getFullYear(),m=CM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),by={};
- rows.forEach(e=>{const d=(e.dt||'').slice(0,10);if(d)(by[d]=by[d]||[]).push(e)});
- let h=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>`<div class="wd">${x}</div>`).join('')+'<div></div>'.repeat(first),sm=0,si=0;
- for(let d=1;d<=dim;d++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,a=by[k]||[],n=a.filter(e=>e.kind!=='ideal').map(net).filter(x=>x!=null),i=a.filter(e=>e.kind==='ideal').map(net).filter(x=>x!=null),s=n.reduce((p,q)=>p+q,0),t=i.reduce((p,q)=>p+q,0);sm+=s;si+=t;
-  h+=`<div${a.length?` class="has ${s>0?'up':s<0?'down':''}" data-day="${k}"`:''}><span class="dn">${d}</span>${n.length?`<div class="${cl(s)}">Ja ${sg(s)}</div>`:''}${i.length?`<div class="gd">★ ${sg(t)}</div>`:''}</div>`}
- $('#mt').textContent=CM.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
- $('#mg').innerHTML=`${$('#gtl').checked?tline(rows):$('#gt').checked?gantt(rows,y,m,dim):`<div class="cg">${h}</div>`}<div class="st"><div class="t"><small>Miesiąc: mój system</small><b class="${cl(sm)}">${sg(sm)}</b></div><div class="t"><small>Miesiąc: idealnie</small><b class="gd">${sg(si)}</b></div><div class="t"><small>Różnica</small><b>${sg(si-sm)}</b></div></div>`}
+function drawCal(rows){}
 $('#vw').onclick=e=>{const b=e.target.closest('button');if(!b)return;setV(b.dataset.w)};
 const setV=w=>{V=w;const vs=$('[data-f=view]');if(vs)vs.value=w;$$('#vw button').forEach(x=>x.classList.toggle('on',x.dataset.w===w));render()};
 $('#pm').onclick=()=>{CM.setMonth(CM.getMonth()-1);drawCal(filt())};$('#nm2').onclick=()=>{CM.setMonth(CM.getMonth()+1);drawCal(filt())};
 $('#mg').onclick=e=>{const c=e.target.closest('[data-day]');if(c){F.day=c.dataset.day;render();$('#nav [data-t=hist]').click()}};
 $('#dchip').onclick=()=>{F.day='';render()};
-function render(){
- $('#rm').hidden=!((db.e.length||db.hc.length)&&Date.now()-(db.s.lx||0)>6048e5);
- IM={};const ids={},byDt={};db.e.forEach(e=>{ids[e.id]=e;if(e.kind==='ideal'&&e.dt)byDt[e.dt]=e});
- db.e.forEach(e=>{if(e.kind==='ideal')return;let q=e.lk&&ids[e.lk];if(!q||q.kind!=='ideal')q=db.e.find(x=>x.kind==='ideal'&&x.lk===e.id)||byDt[e.dt];if(q&&e.dt)IM[e.dt]=q});
- const base=filt(),rows=base.filter(VF[V]).sort((a,b)=>{const x=KEY[F.sort](a),y=KEY[F.sort](b);if(x==null||y==null)return(x==null)-(y==null);return(x>y?1:x<y?-1:0)*(F.asc?1:-1)});
- $('#cmp').innerHTML=cmp(base);{const ser=k=>cumA(base.filter(e=>(e.kind==='ideal')===k&&net(e)!=null).sort((x,y)=>(x.dt||'')<(y.dt||'')?-1:1).map(net)),A=ser(false),B=ser(true);$('#cv').innerHTML=A.length+B.length>1?curve(A,B,...(d=>[d[0],d[d.length-1]].map(v=>v?v.slice(0,10).split('-').reverse().join('.'):''))(base.filter(e=>net(e)!=null&&e.dt).map(e=>e.dt).sort())):''}$('#st').innerHTML=stats(rows.filter(e=>V==='best'?(e.kind==='ideal'||e.kind==='both'):e.kind!=='ideal'));drawCal(base);
- $('#dchip').innerHTML=F.day?`<button class="bd v-odbicie" style="border:0;cursor:pointer">Dzień ${esc(F.day)} ✕</button>`:'';
- combos();$('#fa2').innerHTML=faStats();drawImp();drawStr();live();$('#cnt').textContent=`${rows.length} z ${db.e.length} wpisów`;
- $('#list').innerHTML=rows.map(row).join('')||'<p class="mu">Brak wpisów w tym widoku. Dodaj mój albo idealny wpis, albo załaduj dane testowe w zakładce Dane.</p>'}
+function render(){}
 $('#sp').value=db.s.spread||'';$('#nt').value=db.s.night||'';$('#nr').value=db.s.near??25;
 $('#sp').oninput=e=>{db.s.spread=nm(e.target.value)||0;save();render()};$('#nt').oninput=e=>{db.s.night=nm(e.target.value)||0;save();render()};$('#nr').oninput=e=>{db.s.near=nm(e.target.value)??25;save();render()};
 const arm=(b,txt,fn)=>{if(b.dataset.arm){b.dataset.arm='';fn()}else{b.dataset.arm='1';b.textContent='Na pewno?';setTimeout(()=>{b.dataset.arm='';b.textContent=txt},3000)}};
@@ -429,8 +312,6 @@ $('#hl').onclick=e=>{const tg=e.target.closest('[data-tg]');if(tg){tg.parentElem
 drawHC();
 /* skaner i wykresy */
 const RU=()=>({ema:1,c3:1,diff:1,pe:20,pb:20,pm:2,n:6,tp:0,sl:0,...db.s.rule});
-const setFb=h=>{const f=$('#fb');f.innerHTML=h;f.classList.toggle('on',$('#nav .on').dataset.t==='today'&&!!h)};
-const cumA=a=>{let s=0;return a.map(v=>s+=v)};
 const emaS=(a,p)=>{const k=2/(p+1);let e=null;return a.map(c=>c.c==null?e:(e=e==null?c.c:c.c*k+e*(1-k)))};
 const bbS=(a,p,m)=>a.map((_,i)=>{if(i<p-1)return null;const s=a.slice(i-p+1,i+1).map(c=>c.c),mu=s.reduce((x,y)=>x+y)/p,d=Math.sqrt(s.reduce((x,y)=>x+(y-mu)**2,0)/p);return[mu-m*d,mu+m*d]});
 function scan(R0){const a=db.hc,R=R0||RU(),n=Math.max(1,R.n|0),{EM,B}=ind(a,R),out=[],bad=[0];a.forEach((c,j)=>bad.push(bad[j]+(c.o==null?1:0)));let busy=-1;
@@ -441,20 +322,9 @@ function scan(R0){const a=db.hc,R=R0||RU(),n=Math.max(1,R.n|0),{EM,B}=ind(a,R),o
   if(R.tp>0||R.sl>0)for(const c of fut){const adv=d>0?ent-c.l:c.h-ent,fav=d>0?c.h-ent:ent-c.l;if(R.sl>0&&adv>=R.sl){ex=ent-d*R.sl;tx=c.t;break}if(R.tp>0&&fav>=R.tp){ex=ent+d*R.tp;tx=c.t;break}}
   out.push({i,t:c3.t,dir:d,ent,ex,tout:tx,res:+(d*(ex-ent)).toFixed(4),ideal:+Math.max(0,mx).toFixed(4)});busy=i+3+n}
  return out}
-function curve(a,b,d0='',d1=''){const all=[...a,...b,0],mn=Math.min(...all),mx=Math.max(...all),W=320,H=110,x=(i,l)=>l<2?0:i/(l-1)*W,y=v=>H-4-(v-mn)/((mx-mn)||1)*(H-8);
- const pl=(s,c)=>s.length?`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${s.map((v,i)=>x(i,s.length).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`:'';
- return`<div class="mu sm">maks. ${+mx.toFixed(2)}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ln)" stroke-dasharray="4"/>${pl(b,'var(--gold)')}${pl(a,'var(--bl)')}</svg><div class="mu sm" style="display:flex;justify-content:space-between"><span>${d0}</span><span>min. ${+mn.toFixed(2)}</span><span>${d1}</span></div><div class="n"><span style="color:var(--bl)">● Mój system (narastająco)</span><span class="gd">● Idealnie</span></div>`}
-function candSVGold(s){const k=[];for(let i=0;i<10;i++){const o=nm(s.o[i]),h=nm(s.h[i]),l=nm(s.l[i]),c=nm(s.cl[i]);if(o!=null&&c!=null)k.push({i,o,h:h??Math.max(o,c),l:l??Math.min(o,c),c})}
- if(k.length<2)return'';const mx=Math.max(...k.map(x=>x.h)),mn=Math.min(...k.map(x=>x.l)),H=90,y=v=>4+(mx-v)/((mx-mn)||1)*(H-8);
- return`<svg viewBox="0 0 220 ${H}" style="width:100%;max-width:420px;height:auto;margin-top:8px">${k.map(x=>{const col=x.c>=x.o?'var(--g)':'var(--r)',cx=x.i*22+11;return`${x.i>2&&x.i<7?`<rect x="${x.i*22}" y="0" width="22" height="${H}" fill="var(--gold)" opacity=".13"/>`:''}<line x1="${cx}" x2="${cx}" y1="${y(x.h)}" y2="${y(x.l)}" stroke="${col}" stroke-width="1.5"/><rect x="${cx-5}" y="${Math.min(y(x.o),y(x.c))}" width="10" height="${Math.max(2,Math.abs(y(x.o)-y(x.c)))}" fill="${col}"/>`}).join('')}</svg>`}
-function zhChart(rows){const c=Array(24).fill(0);rows.forEach(e=>[...String(e.zh||'').matchAll(/(\d{1,2}):\d{2}/g)].forEach(m=>{if(+m[1]<24)c[+m[1]]++}));const mx=Math.max(...c);if(!mx)return'';
- return`<h3>Godziny zera</h3><svg viewBox="0 0 240 64" style="width:100%;height:auto">${c.map((v,h)=>`<rect x="${h*10+1}" y="${48-v/mx*44}" width="8" height="${v/mx*44}" rx="2" fill="var(--bl)" opacity=".85"/>`).join('')}${[0,6,12,18].map(h=>`<text x="${h*10+1}" y="60" font-size="8" fill="var(--mu)">${String(h).padStart(2,'0')}</text>`).join('')}</svg>`}
 function learnH(pool,t){const s=[...pool].sort((a,b)=>(a.dt||'')<(b.dt||'')?-1:1),k=Math.floor(s.length*.7),b=learn(s.slice(0,k),t);if(!b)return null;const te=s.slice(k).filter(e=>b.ch.every(c=>{const[x,v]=c.split('=');return CF(e)[x]===v}));return{...b,tn:te.length,th:te.filter(e=>e.dir===t).length}}
 let SC=[];
-function drawScan(){const o=SC,el=$('#sc');if(!o.length){el.innerHTML='<p class="mu">Brak sygnałów dla tych ustawień.</p>';return}
- const r=o.map(x=>+(x.res-db.s.spread).toFixed(4)),n=r.length,S=a=>a.reduce((p,q)=>p+q,0),sr=[...r].sort((p,q)=>p-q),med=n%2?sr[(n-1)/2]:(sr[n/2-1]+sr[n/2])/2,w=r.filter(x=>x>0).length,id=o.map(x=>x.ideal);
- const T=(l,v,k)=>`<div class="t"><small>${l}</small><b class="${k||''}">${v}</b></div>`;
- el.innerHTML=`<div class="st">${T('Sygnały',n)}${T('Skuteczność',Math.round(w/n*100)+'%',w/n>=.5?'pos':'neg')}${T('Suma',sg(S(r)),cl(S(r)))}${T('Średnia',sg(S(r)/n),cl(S(r)))}${T('Mediana',sg(med),cl(med))}${T('Idealnie (suma)',sg(S(id)),'gd')}${T('Kup / Sprzedaj',o.filter(x=>x.dir>0).length+' / '+o.filter(x=>x.dir<0).length)}</div>${n<30?'<p class="mu sm" style="margin-top:8px">Mało sygnałów ('+n+'). Wynik może być przypadkowy.</p>':''}<div style="margin-top:12px">${curve(cumA(r),cumA(id))}</div><div class="hl" style="margin-top:12px">${o.map((x,k)=>({x,k})).reverse().slice(0,150).map(({x,k})=>`<div class="hr"><div><b>${x.t.replace('T',' ')}</b> <span class="bd ${x.dir>0?'v-up':'v-down'}">${x.dir>0?'▲ KUP':'▼ SPRZEDAJ'}</span><div class="mu">wejście ${x.ent} · wynik <b class="${cl(r[k])}">${sg(r[k])}</b> · idealnie <span class="gd">${sg(x.ideal)}</span></div></div></div>`).join('')}</div>`}
+function drawScan(){}
 $('#scn').onclick=()=>{if(db.hc.length<30){toast('Dodaj najpierw historię świec (minimum 30)');return}SC=scan();drawScan()};
 $('#sc').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;const x=SC[+b.dataset.sg],a=db.hc,i=x.i;if(i<3||i+6>=a.length){toast('Za mało świec wokół sygnału');return}
  const pre={dt:a[i+3].t,c:AR(),o:AR(),h:AR(),l:AR(),cl:AR(),sz:AR(),act:x.dir>0?'long':'short',band:x.dir>0?'green':'red',dir:x.ex>x.ent?'up':'down',tin:a[i+4].t,tout:x.tout,pin:x.ent,pout:x.ex};
@@ -471,40 +341,11 @@ function entryToHC(e){if(!e.dt)return;const t0=Date.parse(e.dt);if(isNaN(t0))ret
  if(ch){db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1);HCD=1}}
 $('#hs').onchange=e=>{if(e.target.value)e.target.value=snap(e.target.value)};
 idbGet('hc'+K.slice(14)).then(a=>{if(Array.isArray(a)&&a.length)db.hc=a;else if(db.hc.length){HCD=1;saveHC()}drawHC();render();drawOp();drawDay();loadLatest()});
-/* etap 2 */
-const clone=o=>JSON.parse(JSON.stringify(o));
 const fmtDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return(d?d+' d ':'')+h+' godz. '+m%60+' min'};
-function drawOp(){const CLS=isClosed(maxT()),o=db.open,L=db.hc[db.hc.length-1],n=L?Math.floor((Date.now()-Date.parse(L.t))/18e5)-1:0;
- $('#op').innerHTML=`<b>Otwarta pozycja</b>${o?`<p><span class="bd ${o.act==='long'?'v-up':'v-down'}">${o.act==='long'?'▲ LONG':'▼ SHORT'}</span> od ${o.tin.replace('T',' ')}${o.pin!==''?' po cenie '+o.pin:''}<br><b id="optm">Trwa ${fmtDur(Date.now()-o.t0)}</b></p><details><summary>Popraw dane pozycji</summary><div class="grid"><div class="f"><label>Godzina wejścia</label><input id="oet" type="datetime-local" step="1800" value="${o.tin}"></div><div class="f"><label>Cena wejścia</label><input id="oep" type="number" step="any" value="${o.pin}"></div><div class="f"><label>Ilość</label><input id="oeq" type="number" step="any" value="${o.qty??''}"></div></div><div class="bar"><button class="btn s" data-op="load">Wczytaj dane wejścia do formularza</button><button class="btn s" data-op="saveS">Zapisz formularz jako dane wejścia</button><button class="btn" data-op="fix">Zapisz poprawki</button></div></details>`:'<p class="mu sm">Brak otwartej pozycji. Wpisz dane w formularzu poniżej, podaj cenę i otwórz pozycję.</p>'}<div class="f fc" style="margin:8px 0"><div class="lb"><span class="lt">Cena teraz</span></div><input id="opp" type="number" step="any" inputmode="decimal"></div>${o?'<div class="bar"><button class="btn" data-op="mid">Dodaj dane środkowe</button><button class="btn s" data-op="revd">Dodaj prawdopodobne odwrócenie</button></div><div class="bar"><button class="btn s" data-op="snap">Zapisz dane jako środkowe</button><button class="btn" data-op="dec">Pokaż decyzję</button></div><div class="bar"><button class="btn" data-op="rev">Odwróć</button><button class="btn s" data-op="keep">Zostaw</button><button class="btn s d" data-op="end">Zakończ, nie biorę kolejnej</button></div>':'<div class="bar"><button class="btn" data-op="dec">Pokaż decyzję</button></div><div class="bar"><button class="btn" data-op="long"'+(CLS?' disabled':'')+'>▲ Otwórz Long</button><button class="btn s" data-op="short"'+(CLS?' disabled':'')+'>▼ Otwórz Short</button></div>'+(CLS?'<p class="mu sm">Rynek zamknięty (dzień bez handlu albo przerwa), więc nie można otworzyć transakcji.</p>':'')}${L?(n>0?`<p class="mu sm" style="margin-top:12px">Brakuje około ${n} świec od ${L.t.replace('T',' ')} do teraz (zegar komputera). Wpisz ich kolory (z i c), dodam je od kolejnej połowy godziny.</p><div class="grid"><input id="opc" placeholder="np. zczzc"><button class="btn s" data-op="fill">Dodaj kolory</button></div>`:'<p class="mu sm" style="margin-top:12px">Historia świec jest aktualna.</p>'):'<p class="mu sm" style="margin-top:12px">Brak historii świec.</p><button type="button" class="btn s" onclick="document.querySelector(&quot;#nav [data-t=hist]&quot;).click();document.querySelector(&quot;#hs&quot;).closest(&quot;.card&quot;);document.querySelector(&quot;.hbc&quot;).click()">Dodaj w Historii</button>'}`}
-$('#op').onclick=e=>{const b=e.target.closest('button'),a=b&&b.dataset.op;if(!a)return;const px=nm($('#opp').value)??'';
- if((a==='long'||a==='short'||a==='rev')&&isClosed(maxT())){toast('Rynek zamknięty (dzień bez handlu): nie można otworzyć ani odwrócić transakcji. Możesz ją zamknąć.');return}
- if(a==='mid'||a==='revd'){LIVE.stage=a;loadLatest();const v=$('#tf [data-vm=step]');if(v)v.click();$('#tf').scrollIntoView({behavior:'smooth'});toast(a==='mid'?'Uzupełnij dane środkowe. Procenty widać na bieżąco.':'Uzupełnij dane prawdopodobnego odwrócenia. Procenty widać na bieżąco.');return}
- if(a==='hist'){LIVE.stage='';loadLatest();toast('Wczytano ostatnie świece z historii. Zmień tylko najnowsze.');return}
- if(a==='snap'){db.open.snaps=db.open.snaps||[];db.open.snaps.push({t:nowS(),stage:LIVE.stage||'mid',s:clone(T)});save();toast('Zapisano dane jako '+(LIVE.stage==='revd'?'prawdopodobne odwrócenie':'środkowe'));return}
- if(a==='dec'){openDec();return}
- if(a==='fix'){const o=db.open;o.tin=snap($('#oet').value||o.tin);o.pin=nm($('#oep').value)??'';o.qty=nm($('#oeq').value)??'';o.t0=Date.parse(o.tin)||o.t0;save();drawOp();toast('Zapisano poprawki pozycji');return}
- if(a==='load'){Object.keys(T).forEach(k=>delete T[k]);Object.assign(T,norm(clone(db.open.s)));T.pos=db.open.act;pT();calc();toast('Dane wejścia wczytane do formularza');return}
- if(a==='saveS'){db.open.s=clone(T);save();toast('Formularz zapisany jako dane wejścia');return}
- if(a==='keep'){toast('Pozycja zostaje otwarta');return}
- if(a==='fill'){const L=db.hc[db.hc.length-1],n=L?addHC($('#opc').value,fl(Date.parse(L.t)+18e5),30):0;if(n){save();drawHC();drawOp();toast(`Dodano ${n} świec`)}else toast('Wpisz kolory: z i c');return}
- const openP=x=>{db.open={act:x,tin:snap(nowS()),t0:Date.now(),pin:px,qty:nm($('#kq').value)??'',s:clone(T)};T.pos=x};
- const closeP=()=>{const o=db.open,up=px!==''&&o.pin!==''?(px>o.pin?'up':'down'):'';db.e.push(norm({...o.s,id:uid(),kind:'own',mode:'full',phase:'in',act:o.act,qty:o.qty??'',snaps:o.snaps||[],tin:o.tin,pin:o.pin,tout:snap(nowS()),pout:px,dt:o.s.dt||o.tin,dir:up||o.s.dir||'',x:clone(T)}));db.open=null;T.pos='none'};
- if(a==='long'||a==='short')openP(a);else if(a==='end')closeP();else if(a==='rev'){const x=db.open.act==='long'?'short':'long';closeP();openP(x)}
- save();render();pT();calc();drawOp();toast(a==='end'?'Zapisano transakcję':a==='rev'?'Odwrócono i zapisano':'Pozycja otwarta')};
+function drawOp(){}
 setInterval(()=>{const t=$('#optm');if(t&&db.open)t.textContent='Trwa '+fmtDur(Date.now()-db.open.t0)},30000);
-function drawK(up){lockT();const el=$('#kr');if(up==null){el.textContent='Wpisz dane aktualnej transakcji, żeby policzyć.';return}
- const q=nm($('#kq').value)||0,pv=nm($('#kpv').value)||0,px=nm($('#kpx').value),V2=db.e.filter(e=>e.kind!=='ideal'&&net(e)!=null).map(net),w=V2.filter(x=>x>0),l=V2.filter(x=>x<0),A=a=>a.length?a.reduce((x,y)=>x+y)/a.length:0,aw=A(w),al=-A(l),lead=up>=.5?'up':'down',pl=lead==='up'?up:1-up,ev=pl*aw-(1-pl)*al;
- el.innerHTML=V2.length<5?'Za mało zamkniętych transakcji z wynikiem (minimum 5), żeby policzyć średni zysk i stratę.':`Kierunek: <b>${lead==='up'?'▲ Long':'▼ Short'}</b> (${Math.round(pl*100)}%). Średni zysk ${sg(aw)}, średnia strata −${+al.toFixed(2)} (w jednostkach wyniku). Statystycznie na 1 transakcję: <b class="${cl(ev)}">${sg(ev)}</b>, czyli <b class="${cl(ev)}">${sg(ev*q*pv)}</b> przy ${q} szt. i ${pv} za punkt.${px!=null?`<br>Cel (średni zysk): ${+(px+(lead==='up'?aw:-aw)).toFixed(3)} · Stop (średnia strata): ${+(px+(lead==='up'?-al:al)).toFixed(3)}`:''}`}
 $$('#kq,#kpv,#kpx').forEach(i=>i.oninput=()=>calc());
-function gantt(rows,y,m,dim){const W=640,H=14,t0=new Date(y,m,1).getTime(),t1=new Date(y,m+1,1).getTime(),x=t=>Math.max(0,Math.min(W,(t-t0)/(t1-t0)*W)),tr=rows.filter(e=>e.tin&&Date.parse(e.tin)<t1&&Date.parse(e.tout||e.tin)>=t0);
- const rs=tr.map((e,i)=>{const a=x(Date.parse(e.tin)),b=Math.max(a+3,x(Date.parse(e.tout||e.tin))),id=e.kind==='ideal'||e.kind==='both',yy=22+(i%8)*(H+4),col=e.act==='short'?'var(--r)':e.act==='long'?'var(--g)':'var(--mu)';return`<rect x="${a}" y="${yy}" width="${b-a}" height="${H}" rx="4" fill="${col}" opacity="${id?1:.7}" ${id?'stroke="var(--gold)" stroke-width="2"':''}/>`}).join('');
- const days=Array.from({length:dim},(_,d)=>`<text x="${(d+.5)/dim*W}" y="12" font-size="8" text-anchor="middle" fill="var(--mu)">${d+1}</text>`).join('');
- return`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} 160" style="min-width:560px;width:100%">${days}${rs}</svg></div><p class="mu sm">${tr.length?'Zielone: Long, czerwone: Short, złota obwódka: idealne.':'Brak transakcji z godziną wejścia w tym miesiącu.'}</p>`}
 $('#gt').onchange=()=>drawCal(filt());
-function combos(){const FS=['willy','ema','ema3','band','wr','vol'],g={};poolOf().forEach(e=>{const k=FS.map(f=>e[f]||'?').join('|');(g[k]=g[k]||[]).push(e)});
- const r=Object.entries(g).filter(([,a])=>a.length>=3).map(([k,a])=>{const u=a.filter(e=>e.dir==='up').length,n=a.length,lead=u>=n/2?'up':'down',h=lead==='up'?u:n-u,nv=a.map(net).filter(x=>x!=null);return{k,n,lead,p:h/n,lb:wil(h,n),fa:a.filter(e=>e.fa==='fal').length/n,avg:nv.length?nv.reduce((x,y)=>x+y)/nv.length:null}}).sort((x,y)=>y.lb-x.lb).slice(0,12);
- const nm2=k=>k.split('|').map((v,i)=>v==='?'?null:`${NAME[FS[i]]}: ${lab(FS[i],v)}`).filter(Boolean).join(' · ')||'brak danych';
- $('#cb').innerHTML=r.length?`<p class="mu sm">Najlepsza kombinacja (najbliższa „idealnych danych”): <b>${nm2(r[0].k)}</b> → ${r[0].lead==='up'?'w górę':'w dół'} ${Math.round(r[0].p*100)}% (n=${r[0].n})</p><ul>${r.map(x=>`<li><span>${nm2(x.k)}<br><span class="mu sm">${x.lead==='up'?'▲':'▼'} ${Math.round(x.p*100)}% · n=${x.n}${x.avg!=null?' · śr. '+sg(x.avg):''}</span></span>${x.fa>=.3||x.p<.6?'<span class="bd v-plaskie">⚠ pułapka?</span>':'<span class="bd v-up">pewna</span>'}</li>`).join('')}</ul>`:'<p class="mu">Za mało wpisów (minimum 3 z tą samą kombinacją).</p>'}
 $('#rn').value=db.s.rnote||'';$('#rn').oninput=e=>{db.s.rnote=e.target.value;save()};
 const TS=[['Witaj','To narzędzie do sprawdzania strategii na Natural Gas. Wpisujesz historyczne setupy, a aplikacja pokazuje, jak często kończyły się wzrostem albo spadkiem.'],['Aktualna','Wpisz dane bieżącej sytuacji: świece, The Willy, Williams %R, EMA i wolumen. Dostajesz szansę w górę i w dół oraz rekomendację. Karta „Otwarta pozycja” liczy czas trwania i pilnuje brakujących świec, a „Kalkulator” pokazuje oczekiwany wynik.'],['Historia','Przyciski „Dodaj mój wpis” i „Dodaj idealny wpis” otwierają formularz. Wybierasz zakres: tylko początek, początek i koniec albo od początku do końca. Przy polach jest „i” z wyjaśnieniem i „Pomiń”, gdy czegoś nie wiesz.'],['Historia świec','Wklej kolory świec (z i c) albo ceny. Pusta linia zaczyna nowy dzień. Aplikacja pilnuje pełnych godzin i pół godzin i pokazuje luki.'],['Skaner i kombinacje','Skaner szuka sygnałów Twojej zasady w całej historii. Kombinacje pokazują, które zestawy danych są pewne, a które mogą być pułapką.'],['Kalendarz','Widok miesiąca albo Gantt z paskami transakcji: zielone to Long, czerwone to Short.'],['Dane','Eksportuj plik JSON, żeby mieć kopię i przenieść dane na inne urządzenie.']];
 let TI=0;function tut(){const[t,b]=TS[TI];$('#tut').innerHTML=`<h2 style="margin:0 0 8px;font-size:18px">${t}</h2><p>${b}</p><p class="mu sm">Krok ${TI+1} z ${TS.length}</p><div class="bar"><button class="btn s" data-tu="skip">Pomiń samouczek</button>${TI?'<button class="btn s" data-tu="-1">Wstecz</button>':''}<button class="btn" data-tu="1">${TI<TS.length-1?'Dalej':'Zakończ'}</button></div>`;if(!$('#tu').open)$('#tu').showModal()}
@@ -514,14 +355,6 @@ drawOp();try{if(!localStorage.getItem('ng-tut'))tut()}catch(_){}
 /* etap 3 */
 const mkPre=i=>{const a=db.hc,pre={c:AR(),o:AR(),h:AR(),l:AR(),cl:AR(),sc:AR()};for(let j=0;j<10;j++){const c=a[i-3+j];pre.o[j]=c.o??'';pre.h[j]=c.h??'';pre.l[j]=c.l??'';pre.cl[j]=c.c??'';if(c.o!=null)ohl(pre,j);else pre.c[j]=c.k||'';pre.sc[j]=c.s||''}return pre};
 $('#hmk').onclick=()=>{const a=db.hc;let n=0;a.forEach((c,i)=>{if(c.m!=='0'||i<3||i+6>=a.length)return;let k=a.findIndex((x,j)=>j>i&&j<=i+12&&x.m==='3');if(k<0)k=i+3;const dt=a[k].t;if(db.e.some(e=>e.kind==='own'&&e.dt===dt))return;db.e.push(norm({...blank(),...mkPre(i),id:uid(),kind:'own',mode:'start',note:'z historii świec',dt}));n++});if(n){save();render();toast(`Utworzono ${n} wpisów. Uzupełnij kierunek i wskaźniki.`)}else toast('Zaznacz świece 0 (opcjonalnie 3) na liście, co najmniej 3 świece od siebie')};
-function tline(rows){const ts=[];if(db.hc.length)ts.push(Date.parse(db.hc[0].t));rows.forEach(e=>{const t=Date.parse(e.tin||e.dt);if(!isNaN(t))ts.push(t)});if(!ts.length)return'<p class="mu">Brak danych do osi czasu.</p>';
- const now=Date.now(),t0=Math.min(...ts),W=1000,d1=864e5,x=t=>(t-t0)/((now-t0)||1)*W;
- const ds=[...new Set(db.hc.map(c=>c.t.slice(0,10)))].sort();let cov='',s=null,p=null;const rc=(a,b)=>`<rect x="${x(a)}" y="26" width="${Math.max(1,x(b+d1)-x(a))}" height="10" fill="var(--bl)" opacity=".6"/>`;
- for(const d of ds){const t=Date.parse(d);if(s==null)s=t;else if(t-p>d1*1.5){cov+=rc(s,p);s=t}p=t}if(s!=null)cov+=rc(s,p);
- const bars=rows.map(e=>{const a=Date.parse(e.tin||e.dt);if(isNaN(a))return'';const b=Date.parse(e.tout)||a,yy=e.kind==='ideal'?62:44,col=e.act==='short'?'var(--r)':e.act==='long'?'var(--g)':'var(--mu)';return`<rect x="${x(a)}" y="${yy}" width="${Math.max(2,x(b)-x(a))}" height="14" rx="2" fill="${col}"/>`}).join('');
- let ticks='';for(let d=new Date(t0);d.getTime()<now;d=new Date(d.getFullYear(),d.getMonth()+1,1))ticks+=`<text x="${x(d.getTime())}" y="12" font-size="9" fill="var(--mu)">${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}</text>`;
- const ago=db.hc.length?Math.round((now-Date.parse(db.hc[0].t))/d1):0,mw=Math.max(700,Math.min(3000,Math.round((now-t0)/d1)*3));
- return`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} 86" style="min-width:${mw}px;width:100%">${ticks}<text x="2" y="23" font-size="8" fill="var(--mu)">świece</text>${cov}<text x="2" y="42" font-size="8" fill="var(--mu)">mój</text><text x="2" y="60" font-size="8" fill="var(--mu)">idealny</text>${bars}<line x1="${W-1}" x2="${W-1}" y1="14" y2="80" stroke="var(--gold)"/></svg></div><p class="mu sm">Niebieski pasek: dni z danymi świec${db.hc.length?` (sięgają ${ago} dni wstecz od dziś)`:''}. Zielone i czerwone: transakcje. Złota linia: dziś.</p>`}
 $('#gtl').onchange=()=>drawCal(filt());
 /* plansza dnia */
 const hcIdx=t=>{let lo=0,hi=db.hc.length;while(lo<hi){const m=(lo+hi)>>1;if(db.hc[m].t<t)lo=m+1;else hi=m}return lo};
@@ -530,11 +363,6 @@ function hcPut(t,fn){if(t>maxT()){toast('Nie można wpisać świec z przyszłoś
 let hcT;const hcSoon=()=>{HCD=1;clearTimeout(hcT);hcT=setTimeout(()=>{save();drawHC();loadLatest()},500)};
 let BR='g',DRAG=false,LB=null;
 const dcol=c=>c?(c.o!=null?(c.c>=c.o?'g':'r'):c.k||''):'';
-function drawDayOld(){const d=$('#gd').value,g=$('#gg');if(!d){g.innerHTML='';$('#gc').textContent='';return}
- const bs=$('#hb').value,bm=bs?+bs.slice(0,2)*60+ +bs.slice(3,5):-1,bd=nm($('#hd').value)||60;let n=0,h='';
- for(let i=0;i<48;i++){const hh=String(i>>1).padStart(2,'0'),mm=i%2?'30':'00',t=`${d}T${hh}:${mm}`,x=db.hc[hcIdx(t)],c=x&&x.t===t?x:null,col=dcol(c),off=(bm>=0&&i*30>=bm&&i*30<bm+bd)||t>maxT();if(col)n++;
-  h+=`<div class="dc${off?' off':''}${c&&c.m?' mk':''}"><button type="button" class="dots" data-gd="${t}" aria-label="Szczegóły świecy ${hh}:${mm}">⋯</button><button type="button" class="${col}" data-gc="${t}"${off?' disabled':''} aria-label="Świeca ${hh}:${mm}"></button><button type="button" class="${c&&c.s||''}" data-gs="${t}"${off?' disabled':''} aria-label="Podświeczka ${hh}:${mm}"></button><span>${mm==='00'?hh+':00':':30'}</span>${c&&c.m?`<i>${c.m}</i>`:''}</div>`}
- g.innerHTML=h;$('#gc').textContent=`${n} z 48 świec ma kolor tego dnia`}
 function paintCell(b,first){if(!b||b.disabled)return;const t=b.dataset.gc||b.dataset.gs,sub=b.dataset.gs!=null;
  if(BR==='m0'||BR==='m3'){if(!first)return;const v=BR[1];hcPut(t,c=>{c.m=c.m===v?undefined:v});drawDay();hcSoon();return}
  const CY={'':'g',g:'r',r:''};hcPut(t,c=>{if(!sub&&c.o!=null){toast('Ta świeca ma ceny. Zmień ją w formularzu wpisu.');return}if(sub)c.s=CY[c.s||'']||undefined;else c.k=CY[c.k||'']||undefined});
@@ -556,7 +384,6 @@ $$('#gb button').forEach(b=>b.onclick=()=>{BR=b.dataset.b;$$('#gb button').forEa
 $('#gd').value=nowS().slice(0,10);drawDay();
 /* etap 4 */
 let PX=null;
-function pullHC(st,ts){const t0=Date.parse(ts);if(isNaN(t0))return;for(let j=0;j<10;j++){const t=fl(t0+(j-3)*18e5),x=db.hc[hcIdx(t)],c=x&&x.t===t?x:null;if(!c)continue;if(c.o!=null){if(st.o[j]==='')st.o[j]=c.o;if(st.h[j]==='')st.h[j]=c.h;if(st.l[j]==='')st.l[j]=c.l;if(st.cl[j]==='')st.cl[j]=c.c}if(!st.c[j]){const k=dcol(c);if(k)st.c[j]=k}if(!st.sc[j]&&c.s)st.sc[j]=c.s}}
 {const s=$('[data-f=sort]').closest('.f');$('#so').append(s);$('#so').oninput=$('#fl').oninput}
 $$('[data-sub]').forEach(b=>b.onclick=()=>{const t=b.dataset.sub;$('#hist').hidden=t!=='hist';$('#cal').hidden=t!=='cal';$$('[data-sub]').forEach(x=>x.classList.toggle('on',x.dataset.sub===t))});
 /* etap 5 */
@@ -566,13 +393,6 @@ function candSVG(s){const k=[];for(let i=0;i<10;i++){const o=nm(s.o[i]),h=nm(s.h
  const cs=k.map(x=>{const col=x.c>=x.o?'#26a69a':'#ef5350',cx=L+x.i*sx+sx/2,bw=sx*.6,top=Math.min(y(x.o),y(x.c)),hh=Math.max(1.5,Math.abs(y(x.o)-y(x.c)));return`${x.i>2&&x.i<7?`<rect x="${L+x.i*sx}" y="2" width="${sx}" height="${H-14}" fill="var(--gold)" opacity=".12"/>`:''}<line x1="${cx}" x2="${cx}" y1="${y(x.h)}" y2="${y(x.l)}" stroke="${col}" stroke-width="1"/><rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${hh}" fill="${col}"/>`}).join('');
  const lb=CN.map((n,i)=>`<text x="${L+i*sx+sx/2}" y="${H-3}" font-size="8" text-anchor="middle" fill="${i>2&&i<7?'var(--gt)':'var(--mu)'}">${n}</text>`).join('');
  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto;margin-top:8px;background:var(--card);border-radius:10px">${gl}${cs}${lb}</svg>`}
-function faStats(){const P=poolOf().filter(e=>e.fa),n=P.length;if(n<8)return'<p class="mu">Za mało wpisów z oznaczonym alarmem (minimum 8: „Prawdziwy” albo „Fałszywy”).</p>';
- const feat=e=>{const o={};['willy','ema','ema3','band','wr','vol'].forEach(k=>{if(e[k])o[NAME[k]+': '+lab(k,e[k])]=1});[3,4,5,6].forEach(i=>{if(e.c[i])o['Świeca '+(i-3)+': '+(e.c[i]==='g'?'zielona':'czerwona')]=1;if(e.sc[i])o['Podświeczka '+(i-3)+': '+(e.sc[i]==='g'?'zielona':'czerwona')]=1});if(e.dt)o['Godzina '+e.dt.slice(11,13)+':00']=1;if(e.tl&&e.tl.length)o['Dotknięć: '+(e.tl.length>3?'4+':e.tl.length)]=1;if(nm(e.wflat)>=2)o['Płasko co najmniej 2 świece']=1;return Object.keys(o)};
- const rows=P.map(e=>({f:feat(e),fal:e.fa==='fal'})),base=rows.filter(r=>r.fal).length/n,cnt={};
- function add(k,fal){const c=cnt[k]=cnt[k]||[0,0];c[0]++;if(fal)c[1]++}
- rows.forEach(r=>{const f=r.f;f.forEach((a,i)=>{add(a,r.fal);for(let j=i+1;j<f.length;j++)add(a+' + '+f[j],r.fal)})});
- const out=Object.entries(cnt).filter(([,c])=>c[0]>=4).map(([k,c])=>({k,n:c[0],r:c[1]/c[0]})).sort((a,b)=>b.r-a.r||b.n-a.n).slice(0,10);
- return`<p class="mu sm">Ogółem ${Math.round(base*100)}% to fałszywe alarmy (n=${n}). Poniżej zdarzenia i pary zdarzeń, po których fałszywych alarmów jest najwięcej.</p><ul>${out.map(x=>`<li><span>${esc(x.k)}</span><span class="bd ${x.r>=base*1.3?'v-down':''}">${Math.round(x.r*100)}% (n=${x.n})</span></li>`).join('')}</ul>`}
 let CDT=null;
 function openCd(t){CDT=t;const x=db.hc[hcIdx(t)],c=x&&x.t===t?x:{t};$('#cdt').textContent='Świeca '+t.replace('T',' ');
  const f=(k,l,v,ex='')=>`<div class="f fc"><div class="lb"><span class="lt">${l}</span></div><input data-cf="${k}" type="number" step="any" value="${v??''}" ${ex}></div>`;
@@ -602,57 +422,16 @@ $('#gx').onclick=e=>{const b=e.target.closest('[data-ext]');if(!b)return;const k
 $$('#gv button').forEach(b=>b.onclick=()=>{GN=+b.dataset.n;$$('#gv button').forEach(x=>x.classList.toggle('on',x===b));drawDay()});
 const f12=e=>{if(e.target.value)e.target.value=snap(e.target.value);drawHC()};$('#hf1').onchange=f12;$('#hf2').onchange=f12;
 drawDay();
-/* etap 7 */
-const recC=rv=>{if(Object.keys(rv).length<4)return'';const ok=k=>rv[k]!=null&&rv[k]>=.04,run=a=>{let n=0;for(const k of a){if(ok(k))n++;else break}return n};return`<p class="mu sm">Zalecana liczba świec na podstawie historii: przed świecą 0 — <b>${run(['cm1','cm2','cm3'])}</b>, po świecy 3 — <b>${run(['cp4','cp5','cp6'])}</b>. Standard to 3 i 3.</p>`};
 /* etap 8: strategia */
 var STR=null,IND={};RN.vol='Volume MA';
 const ind=(a,R)=>{const k=[R.pe,R.pb,R.pm,a.length,a.length?a[a.length-1].t:''].join('|');if(IND.k!==k)IND={k,EM:emaS(a,R.pe),B:bbS(a,R.pb,R.pm)};return IND};
-const IK=['willy','ema','ema3','band','wr','vol','c0','c1','c2','c3','willyMax','wrMax','d'];
-function drawImp(){const rv=relev(poolOf());$('#imp').innerHTML=`<p class="mu sm">Odznacz to, co Twoim zdaniem nie ma znaczenia. Liczby pokazują, jak bardzo dana informacja wpływa na wynik w Twoich danych.</p><ul>${IK.map(k=>{const v=rv[k],ig=(db.s.ign||[]).includes(k);return`<li><label class="chk" style="margin:0"><input type="checkbox" data-ik="${k}"${ig?'':' checked'}>${RN[k]}</label><span class="mu">${v==null?'brak danych':v<.04?'wpływ znikomy':'wpływ '+Math.round(v*100)+'%'}</span></li>`}).join('')}</ul>`}
 $('#imp').onchange=e=>{const k=e.target.dataset.ik;if(!k)return;const s=new Set(db.s.ign||[]);if(e.target.checked)s.delete(k);else s.add(k);db.s.ign=[...s];save();calc()};
-function buildStr(){const P=poolOf(),R=[];if(P.length<8)return R;
- const rows=P.map(e=>{const cf=CF(e),c=(nm(e.nights)||0)*db.s.night+db.s.spread,p=pnl(e);let u=null,d=null;if(p!=null&&e.act&&e.act!=='skip'){u=(e.act==='long'?p:-p)-c;d=(e.act==='short'?p:-p)-c}return{cf,dir:e.dir,u,d}});
- const keys=new Set();rows.forEach(r=>Object.entries(r.cf).forEach(([k,v])=>keys.add(k+'='+v)));
- const cs=[...keys],ky=cs.map(c=>c.split('=')[0]),idx=cs.map(c=>{const[k,v]=c.split('=');return rows.map(r=>r.cf[k]===v)});
- const add=sel=>{let n=0,up=0,dn=0,su=0,sd=0,cu=0,cd=0,wu=0,wd=0,gu=0,gd=0;
-  rows.forEach((r,j)=>{if(!sel.every(s=>idx[s][j]))return;n++;if(r.dir==='up')up++;else if(r.dir==='down')dn++;if(r.u!=null){cu++;su+=r.u;gu+=Math.max(0,r.u);wu=Math.min(wu,r.u)}if(r.d!=null){cd++;sd+=r.d;gd+=Math.max(0,r.d);wd=Math.min(wd,r.d)}});
-  if(n<5)return;[['up',up,su,cu,wu,gu],['down',dn,sd,cd,wd,gd]].forEach(([t,h,s,c,w,g])=>R.push({ch:sel.map(i=>cs[i]),t,n,hit:h,wr:h/n,lb:wil(h,n),sum:c>=3?s:null,avg:c>=3?s/c:null,worst:c>=3?w:null,gross:c>=3?g:h}))};
- const N=cs.length;for(let a=0;a<N;a++){add([a]);for(let b=a+1;b<N;b++){if(ky[a]===ky[b])continue;add([a,b]);for(let c=b+1;c<N;c++){if(ky[c]===ky[a]||ky[c]===ky[b])continue;add([a,b,c])}}}
- return R}
-function pickStr(R){if(!R.length)return[];const by=(f,flt)=>{let b=null,bs=-Infinity;for(const x of R){if(flt&&!flt(x))continue;const s=f(x);if(s>bs){bs=s;b=x}}return b},hasM=R.some(x=>x.sum!=null);
- return[['Najbezpieczniejsza','najmniejsze ryzyko straty: najwyższa dolna granica trafności',by(x=>x.lb*1000+x.n)],['Najbardziej dochodowa','największa suma wyników',by(x=>hasM?(x.sum??-1e9):(2*x.hit-x.n))],['Najlepsza ogólnie','trafność i liczba wpisów razem',by(x=>x.lb*Math.sqrt(x.n))],['Najbliższa 100% skuteczności','najwyższa trafność (min. 5 wpisów)',by(x=>x.wr*1000+x.n)],['Najwięcej zarabia przy wysokim ryzyku','największy zysk brutto, straty się nie liczą',by(x=>x.gross)],['Najczęstsza','najwięcej wpisów przy trafności min. 55%',by(x=>x.n,x=>x.wr>=.55)],['Najmniejsza pojedyncza strata','najpłytsza najgorsza transakcja przy dodatniej sumie',by(x=>x.worst,x=>x.worst!=null&&x.sum>0)]].map(([name,why,s])=>({name,why,s})).filter(x=>x.s)}
-const getStr=()=>STR||(STR=pickStr(buildStr()));
-const mtch=(s,cf)=>s.ch.every(c=>{const[k,v]=c.split('=');return cf[k]===v});
-const strNow=cf=>{const S=getStr(),bM=S.filter(x=>mtch(x.s,cf)).sort((a,b)=>b.s.lb-a.s.lb)[0];return S.length?`<ul>${S.map(x=>{const m=mtch(x.s,cf);return`<li${x===bM?' style="outline:2px solid var(--gold)"':''}><span>${x===bM?'★ polecana: ':''}${x.name}<br><span class="mu sm">${ruleTxt(x.s)} → ${x.s.t==='up'?'▲':'▼'} ${Math.round(x.s.wr*100)}% (n=${x.s.n})</span></span><span class="bd ${m?(x.s.t==='up'?'v-up':'v-down'):''}">${m?'pasuje':'nie pasuje'}</span></li>`}).join('')}</ul>`:'<p class="mu sm">Za mało wpisów (minimum 8), żeby policzyć strategie.</p>'};
-function drawStr(){const S=getStr(),cf=CF(T),bM2=S.filter(x=>mtch(x.s,cf)).sort((a,b)=>b.s.lb-a.s.lb)[0];$('#sd').innerHTML=S.length?`<p class="mu sm">Strategie powstają z Twoich wpisów (zbiory do 3 warunków, min. 5 wpisów). Dla małej liczby wpisów to tylko orientacja.</p><ul>${S.map(x=>{const s=x.s,m=mtch(s,cf);return`<li${x===bM2?' style="outline:2px solid var(--gold)"':''}><span><b>${x===bM2?'★ polecana: ':''}${x.name}</b><br><span class="mu sm">${x.why}</span><br>${ruleTxt(s)} → ${s.t==='up'?'▲ w górę':'▼ w dół'}<br><span class="mu sm">trafność ${Math.round(s.wr*100)}% (n=${s.n})${s.sum!=null?` · suma ${sg(s.sum)} · średnia ${sg(s.avg)} · najgorsza ${sg(s.worst)}`:''}</span></span><span class="bd ${m?(s.t==='up'?'v-up':'v-down'):''}">${m?'pasuje teraz':'nie pasuje'}</span></li>`}).join('')}</ul>`:'<p class="mu">Za mało wpisów z kierunkiem (minimum 8), żeby policzyć strategie.</p>'}
-function syncRU(){$$('[data-r]').forEach(i=>i.checked=!!RU()[i.dataset.r]);$$('[data-rp]').forEach(i=>i.value=RU()[i.dataset.rp])}
-const LB2={ema:'cena względem EMA',c3:'świeca 3 w kolorze kierunku',diff:'świeca 3 w innym kolorze niż świeca 0'};let SGV=[];
-function suggest(){const a=db.hc;if(a.length<60){$('#sg').innerHTML='<p class="mu">Dodaj więcej historii świec (minimum 60), żeby sprawdzić warianty.</p>';return}
- const base=RU(),ev=R=>{const o=scan(R);if(o.length<8)return null;const r=o.map(x=>x.res-db.s.spread),s=r.reduce((p,q)=>p+q,0);return{n:o.length,sum:s,win:r.filter(x=>x>0).length/o.length}},cur=ev(base),
-  rg=a.filter(c=>c.o!=null).slice(-2000).map(c=>c.h-c.l).sort((x,y)=>x-y),mr=rg.length?rg[rg.length>>1]:0,V=[];
- for(const k of['ema','c3','diff'])V.push([`${base[k]?'Wyłącz':'Włącz'}: ${LB2[k]}`,{[k]:base[k]?0:1}]);
- for(const n of[3,6,12,24])if(n!==base.n)V.push([`Wyjście po ${n} świecach`,{n}]);
- if(mr>0)[[1.5,1],[2,1],[3,1.5]].forEach(([t,s])=>V.push([`Take profit ${+(t*mr).toFixed(3)} i stop loss ${+(s*mr).toFixed(3)}`,{tp:+(t*mr).toFixed(3),sl:+(s*mr).toFixed(3)}]));
- SGV=V.map(([t,p])=>({t,p,e:ev({...base,...p})})).filter(x=>x.e&&(!cur||x.e.sum>cur.sum)).sort((x,y)=>y.e.sum-x.e.sum).slice(0,4);
- const f=e=>e?`${e.n} sygnałów · skuteczność ${Math.round(e.win*100)}% · suma ${sg(e.sum)}`:'za mało sygnałów';
- $('#sg').innerHTML=`<p class="mu sm">Obecna strategia: ${f(cur)}.</p>${SGV.length?`<ul>${SGV.map((x,i)=>`<li><span>${x.t}<br><span class="mu sm">${f(x.e)}</span></span><button class="btn s" data-ap="${i}">Zastosuj</button></li>`).join('')}</ul>`:'<p class="mu">Żaden z prostych wariantów nie jest lepszy od obecnej strategii.</p>'}<p class="mu sm">To test na zapisanych świecach, a nie gwarancja.</p>`}
+function syncRU(){$$('[data-r]').forEach(i=>i.checked=!!RU()[i.dataset.r]);$$('[data-rp]').forEach(i=>i.value=RU()[i.dataset.rp])}let SGV=[];
+function suggest(){}
 $('#sgb').onclick=suggest;
 $('#sg').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;db.s.rule={...RU(),...SGV[+b.dataset.ap].p};save();syncRU();SC=scan();drawScan();suggest();toast('Zastosowano zmiany w strategii')};
 $('#str').prepend($('#scn').closest('.card'));$('#str').append($('#cb').closest('.card'));
-/* etap 9: decyzja */
-var LIVE={stage:''};
-function loadLatest(){T.ts=tslots();T.t0=T.ts[3];
- for(let j=0;j<10;j++){const t=T.ts[j],x=db.hc[hcIdx(t)],c=x&&x.t===t?x:null,pr=c&&c.o!=null;T.c[j]=c?dcol(c):'';T.sc[j]=c&&c.s||'';T.o[j]=pr?c.o:'';T.h[j]=pr?c.h:'';T.l[j]=pr?c.l:'';T.cl[j]=pr?c.c:'';
-  if(c){const M=j===3?['willyMax','wrMax','ema','vol']:j===6?['wl3','wr3','ema3',null]:null;if(M){if(c.pw!=null)T[M[0]]=c.pw;if(c.pq!=null)T[M[1]]=c.pq;if(c.pe)T[M[2]]=c.pe;if(M[3]&&c.pv)T[M[3]]=c.pv}}}
- pT();calc()}
-function openDec(){calc();const p=predict(T,poolOf()),pos=db.open?db.open.act:'none',pu=p?p.p:.5,cont=pos==='long'?pu:pos==='short'?1-pu:Math.max(pu,1-pu),rv=1-cont,cf=CF(T),V=[];let best='keep',R=null;
- if(pos!=='none'){V.push(['Prawdopodobieństwo',rv>=.65?'rev':cont>=.65?'keep':'wait',`dalej ${Math.round(cont*100)}% · odwrócenie ${Math.round(rv*100)}%`]);
-  const r=rule(T);V.push(['Moja zasada (trzymam do odwrócenia wskaźników)',r.sig&&((r.sig==='buy')!==(pos==='long'))?'rev':'keep',r.sig?(r.sig==='buy'?'sygnał KUP':'sygnał SPRZEDAJ'):'brak sygnału odwrócenia']);
-  getStr().forEach(x=>{if(mtch(x.s,cf))V.push([x.name,(x.s.t==='up')!==(pos==='long')?'rev':'keep',`${x.s.t==='up'?'▲':'▼'} ${Math.round(x.s.wr*100)}% (n=${x.s.n})`])});
-  best=V.filter(v=>v[1]==='rev').length>V.filter(v=>v[1]==='keep').length?'rev':'keep'}
- else{R=rec('none',pu);getStr().forEach(x=>{if(mtch(x.s,cf))V.push([x.name,x.s.t==='up'?'keep':'rev',`${x.s.t==='up'?'▲ w górę':'▼ w dół'} ${Math.round(x.s.wr*100)}% (n=${x.s.n})`])})}
- const lbl=v=>pos==='none'?(v==='keep'?'Long':v==='rev'?'Short':'bez przewagi'):(v==='rev'?'odwróć':v==='keep'?'trzymaj':'bez przewagi');
- $('#decb').innerHTML=`<h2 style="margin:0 0 6px;font-size:20px">${pos==='none'?'Decyzja: nowa transakcja':'Decyzja: otwarta pozycja '+(pos==='long'?'▲ Long':'▼ Short')}</h2>${R?`<div class="rec ${R[2]}"><b style="font-size:28px">${R[0]}</b>${R[1]}</div>`:`<div class="decn"><div><div class="big ${rv>=cont?'neg':''}">${Math.round(rv*100)}%</div><div class="mu">odwrócenie</div></div><div><div class="big ${cont>rv?'pos':''}">${Math.round(cont*100)}%</div><div class="mu">dalej</div></div></div>`}<ul>${V.map(v=>`<li><span><b>${v[0]}</b><br><span class="mu sm">${v[2]}</span></span><span class="bd ${v[1]==='rev'?'v-down':v[1]==='keep'?'v-up':''}">${lbl(v[1])}</span></li>`).join('')||'<li class="mu">Brak dopasowanych strategii</li>'}</ul><div class="f fc" style="margin:10px 0"><div class="lb"><span class="lt">Cena teraz</span></div><input id="dcp" type="number" step="any" inputmode="decimal" value="${$('#opp')?$('#opp').value:''}"></div><div class="bar">${pos==='none'?'<button class="btn" data-dc="long">▲ Otwórz Long</button><button class="btn" data-dc="short">▼ Otwórz Short</button><button class="btn s" data-dc="x">Przerwa, wróć</button>':`<button class="btn${best==='rev'?'':' s'}" data-dc="rev">Odwróć${best==='rev'?' (zalecane)':''}</button><button class="btn${best==='keep'?'':' s'}" data-dc="keep">Zostaw${best==='keep'?' (zalecane)':''}</button><button class="btn s d" data-dc="end">Zamknij, nie biorę kolejnej</button><button class="btn s" data-dc="x">Wróć do poprawek</button>`}</div>`;$('#dec').showModal()}
+function loadLatest(){}
 $('#dec').onclick=e=>{const b=e.target.closest('[data-dc]');if(!b)return;const a=b.dataset.dc;$('#dec').close();if(a==='x')return;$('#opp').value=$('#dcp').value;const t=$('#op [data-op='+a+']');if(t)t.click()};
 /* etap 10 */
 var DER=null,IDLR=[];
@@ -671,20 +450,7 @@ function mkDer(){const a=db.hc,out=[],n=Math.max(1,RU().n|0);
   if(d0.pw!=null)e.willyMax=d0.pw;if(d0.pq!=null)e.wrMax=d0.pq;if(d0.pe)e.ema=d0.pe;if(d0.pv)e.vol=d0.pv;if(d3.pw!=null)e.wl3=d3.pw;if(d3.pq!=null)e.wr3=d3.pq;if(d3.pe)e.ema3=d3.pe;if(d0.wl)e.willy=d0.wl;if(d0.bn)e.band=d0.bn;if(d0.wk)e.wr=d0.wk;out.push(e)});
  if(!out.length&&a.length>=60){scan().slice(-400).forEach(x=>{if(x.i<3||x.i+6>=a.length)return;out.push(norm({...blank(),...mkPre(x.i),id:'der'+x.t,kind:'own',mode:'start',derived:1,dt:a[x.i+3].t,dir:x.ex>x.ent?'up':'down',band:x.dir>0?'green':'red'}))})}
  return out}
-function summ(up,ur,L,cf){const V=[],pm=Math.max(up,1-up);V.push(pm>=.6?(up>=.5?'u':'d'):'w');V.push(ur.sig?(ur.sig==='buy'?'u':'d'):'w');getStr().forEach(x=>{if(mtch(x.s,cf))V.push(x.s.t==='up'?'u':'d')});L.forEach(b=>{if(b&&mtch(b,cf))V.push(b.t==='up'?'u':'d')});
- const u=V.filter(v=>v==='u').length,d=V.filter(v=>v==='d').length,w=V.filter(v=>v==='w').length;
- return`<div class="t" style="margin:8px 0"><small>Podsumowanie głosów (${V.length}): prawdopodobieństwo, moja zasada, pasujące strategie</small><div class="n" style="font-size:14px"><span class="pos"><b>${u}</b> na w górę</span><span class="neg"><b>${d}</b> na w dół</span><span><b>${w}</b> wstrzymuje się</span></div><b style="font-size:16px">Wniosek: ${u>d?'▲ Long':d>u?'▼ Short':'wstrzymaj się'}</b></div>`}
-function zz(a,th){const P=[];let dir=0,ext=0;
- for(let i=1;i<a.length;i++){
-  if(dir===0){if(a[i].h-a[0].l>=th){P.push({i:0,p:a[0].l,t:'L'});dir=1;ext=i}else if(a[0].h-a[i].l>=th){P.push({i:0,p:a[0].h,t:'H'});dir=-1;ext=i}continue}
-  if(dir===1){if(a[i].h>a[ext].h)ext=i;else if(a[ext].h-a[i].l>=th){P.push({i:ext,p:a[ext].h,t:'H'});dir=-1;ext=i}}
-  else{if(a[i].l<a[ext].l)ext=i;else if(a[i].h-a[ext].l>=th){P.push({i:ext,p:a[ext].l,t:'L'});dir=1;ext=i}}}
- return P}
-function idealAuto(){const a=db.hc.filter(c=>c.o!=null);if(a.length<30)return[];const rg=a.slice(-2000).map(c=>c.h-c.l).sort((x,y)=>x-y),th=nm($('#izt').value)||+(3*(rg[rg.length>>1]||0)).toFixed(4),P=zz(a,th),o=[];for(let k=1;k<P.length;k++){const p=P[k-1],q=P[k];o.push({dir:p.t==='L'?1:-1,t1:a[p.i].t,t2:a[q.i].t,p1:p.p,p2:q.p,gain:+Math.abs(q.p-p.p).toFixed(4)})}return o}
-function drawIdl(){const el=$('#idl'),o=idealAuto();if(!o.length){el.innerHTML='<p class="mu">Za mało świec z cenami (minimum 30) albo próg jest za duży.</p>';IDLR=[];return}
- const sgn=scan(),rows=o.map(x=>{const s=sgn.filter(y=>y.dir===x.dir&&y.t>=x.t1&&y.t<x.t2),mine=+s.reduce((p,y)=>p+y.res-db.s.spread,0).toFixed(4);return{...x,n:s.length,mine}});IDLR=rows;
- const S=a=>a.reduce((p,q)=>p+q,0),tot=S(rows.map(x=>x.gain)),mn=S(rows.map(x=>x.mine)),miss=S(rows.map(x=>Math.max(0,x.gain-Math.max(0,x.mine)))),caught=rows.filter(x=>x.n).length,X2=(l,v,k)=>`<div class="t"><small>${l}</small><b class="${k||''}">${v}</b></div>`;
- el.innerHTML=`<div class="st">${X2('Idealne transakcje',rows.length)}${X2('Idealnie zarobiłbym',sg(tot),'gd')}${X2('Mój system zarobił',sg(mn),cl(mn))}${X2('Przepuściłbym',sg(miss),'neg')}${X2('Złapane przez mój system',Math.round(caught/rows.length*100)+'%')}</div><div style="margin-top:12px">${curve(cumA(rows.map(x=>x.mine)),cumA(rows.map(x=>x.gain)))}</div><div class="hl" style="margin-top:12px">${rows.slice(-150).reverse().map(x=>`<div class="hr"><div><b>${x.t1.replace('T',' ')} → ${x.t2.replace('T',' ')}</b> <span class="bd ${x.dir>0?'v-up':'v-down'}">${x.dir>0?'▲ Long':'▼ Short'}</span><div class="mu">wejście ${x.p1} → wyjście ${x.p2} · idealnie <span class="gd">${sg(x.gain)}</span> · mój system ${x.n?sg(x.mine)+' ('+x.n+' sygn.)':'nie złapał'} · przepuścił <b class="neg">${sg(Math.max(0,x.gain-Math.max(0,x.mine)))}</b></div></div></div>`).join('')}</div>`}
+function drawIdl(){}
 $('#izb').onclick=drawIdl;
 $('#ixa').onclick=()=>{if(!IDLR.length)drawIdl();const o=IDLR.slice(-(nm($('#ixn').value)||50));let n=0;o.forEach(x=>{const id='auto'+x.t1+x.dir;if(db.e.some(e=>e.id===id))return;db.e.push(norm({...blank(),id,kind:'ideal',mode:'full',phase:'in',act:x.dir>0?'long':'short',tin:x.t1,tout:x.t2,pin:x.p1,pout:x.p2,dt:x.t1,dir:x.dir>0?'up':'down',note:'automatyczna transakcja idealna'}));n++});if(n){save();render();toast(`Dodano ${n} idealnych wpisów`)}else toast('Nic nowego do dodania')};
 drawCl();drawDay();drawHC();
@@ -702,19 +468,8 @@ function twrite(){if(!T.t0)return;if(!T.ts)return;const mt=maxT();for(let j=0;j<
 var MT0=maxT();setInterval(()=>{const m=maxT();if(m!==MT0){MT0=m;drawDay();drawHC();drawOp();loadLatest()}},1000);
 try{if(localStorage.getItem('ng-nc'))document.body.classList.add('nc')}catch(_){}
 $('#hbm').onclick=()=>{document.body.classList.toggle('nc');try{localStorage.setItem('ng-nc',document.body.classList.contains('nc')?'1':'')}catch(_){}};
-/* etap 12 */
-function tslots(){const prev=x=>{let n=0;do{x-=18e5;n++}while(isClosed(fl(x))&&n<3000);return x},next=x=>{let n=0;do{x+=18e5;n++}while(isClosed(fl(x))&&n<3000);return x};
- let c3=Math.floor(Date.now()/18e5)*18e5-18e5,n=0;while(isClosed(fl(c3))&&n++<3000)c3-=18e5;
- const L=[c3];let x=c3;for(let i=0;i<6;i++){x=prev(x);L.unshift(x)}x=c3;for(let i=0;i<3;i++){x=next(x);L.push(x)}return L.map(fl)}
-function lockT(){const mt=maxT();$$('#tf [data-c],#tf [data-sc]').forEach(b=>{const j=+(b.dataset.c??b.dataset.sc),t=T.ts&&T.ts[j];b.disabled=!t||t>mt||isClosed(t)})}
 /* dane */
-function demo(){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,P=a=>a[Math.floor(R()*a.length)],out=[];
- for(let i=0;i<36;i++){const ema=P(['up','down']),willy=P(['tak','nie','plaskie','odbicie']),band=P(['none','green','red']),wr=P(['none','green','red']);
-  const sc=.5+(ema==='up'?.15:-.15)+(willy==='tak'?.12:willy==='plaskie'?-.12:0)+(band==='green'?.08:band==='red'?-.08:0),dir=R()<sc?'up':'down',pA=+(2.6+R()*1.2).toFixed(3),df=+((dir==='up'?1:-1)*(.03+R()*.3)).toFixed(3);
-  const t0=Date.now()-i*1.4*864e5,dt=new Date(t0).toISOString().slice(0,16),win=R()<(dir==='up'?.72:.32),p=Math.round((win?1:-1)*(25+R()*90));
-  const b={dt,dir,ema,ema3:R()<.7?ema:(ema==='up'?'down':'up'),willy,band,wr,willyMax:-Math.round(R()*60),wrMax:-Math.round(70+R()*30),pA,pB:+(pA+df).toFixed(3),c:Array.from({length:10},()=>R()<.5?'g':'r'),wt:P([1,1,2,3]),zh:P(['10:15','13:30, 14:05','15:40','16:20','14:10']),fa:R()<.15?'fal':'ok',nights:P([0,0,1,1,2,3]),tin:dt,tout:new Date(t0+(4+R()*60)*36e5).toISOString().slice(0,16)};
-  out.push(norm({...b,id:'demo'+i,kind:'own',act:(p>0)===(dir==='up')?'long':'short',pnl:p}),norm({...b,id:'demoI'+i,kind:'ideal',act:dir==='up'?'long':'short',nights:0,pnl:Math.round(p>0?p*(1+R()*.45):Math.abs(p)*(.3+R()*1.2)+10)}))}
- return out}
+function demo(){}
 function imp(txt,mode){try{const j=JSON.parse(txt),a=Array.isArray(j)?j:j.e;if(!Array.isArray(a))throw 0;const n=a.map(x=>norm({...x,id:x.id||uid()})),tp=(j.tpl||[]).map(x=>({...x,s:norm(x.s)}));
  if(mode==='replace'){db.e=n;db.tpl=tp;if(j.s)db.s={...db.s,...j.s};$('#sp').value=db.s.spread||'';$('#nt').value=db.s.night||'';$('#nr').value=db.s.near??25;toast(`Zaimportowano ${n.length} wpisów (baza nadpisana)`)}
  else{const ids=new Set(db.e.map(e=>e.id)),add=n.filter(e=>!ids.has(e.id)),ti=new Set(db.tpl.map(x=>x.id));db.e.push(...add);db.tpl.push(...tp.filter(x=>!ti.has(x.id)));toast(`Dodano ${add.length}, pominięto duplikaty: ${n.length-add.length}`)}
@@ -819,7 +574,7 @@ let p=3,d=1,r=7;const rnd=()=>(r=r*48271%2147483647)/2147483647;db.hc=[];
 for(let i=599;i>=0;i--){if(rnd()<.35)d=-d;const o=p,c=+(o+d*(.002+rnd()*.02)).toFixed(3),s=rnd()<.5?'g':'r';p=c;const t=fl(now()-i*18e5);
 db.hc.push(i<24?{t,k:c>o?'g':'r',s}:{t,o,h:+(Math.max(o,c)+.005).toFixed(3),l:+(Math.min(o,c)-.005).toFixed(3),c,s})}saveHC()}
 const go=()=>{draw();row.scrollLeft=row.scrollWidth};
-setTimeout(()=>{demo();go()},1200);document.addEventListener('click',e=>{if(e.target.closest('#nav,#npc'))setTimeout(go,50)});
+setTimeout(()=>{demo();go();drawDay();drawHC()},1200);document.addEventListener('click',e=>{if(e.target.closest('#nav,#npc'))setTimeout(go,50)});
 })();</script>
 <style>#npc{display:block}#op,#hsub,#str>*:not(#stx),#hist>*:not(.hcc){display:none!important}#hist#hist>.hcc{display:block!important}
 #npc input,#stx input,#stx select{width:100%;margin:4px 0 8px}#stx summary{font-weight:700;margin:12px 0}</style>
@@ -841,13 +596,13 @@ return !r.v||x.s===(r.v==1?'g':'r')}
 function run(A,k,S=st){const r=S[k],o=S[k==='L'?'S':'L'],d=k==='L'?1:-1,E=ema(A,r.en),E2=ema(A,o.en),T=[];
 for(let i=20;i<A.length;i++){if(!sig(A,E,i,r))continue;const p=A[i].c;for(let j=i+1;j<A.length;j++){const x=A[j];let v=null;
 if(r.sl&&(d>0?x.l<=p-r.sl:x.h>=p+r.sl))v=-r.sl;else if(r.tp&&(d>0?x.h>=p+r.tp:x.l<=p-r.tp))v=r.tp;else if((r.x&&j-i>=r.x)||(r.o&&sig(A,E2,j,o)))v=d*(x.c-p);
-if(v!=null){T.push(v);(T.m=T.m||[]).push({t:A[i].t,v,k});i=j;break}}}return T}
+if(v!=null){v-=(st.sp||0)+(st.on||0)*Math.round((Date.parse(x.t.slice(0,10))-Date.parse(A[i].t.slice(0,10)))/864e5)||0;T.push(v);(T.m=T.m||[]).push({t:A[i].t,v,k});i=j;break}}}return T}
 window.ng={data,run,st};const sec=document.createElement('div');sec.id='stx';sec.className='card';q('#str').prepend(sec);
 const num=(k,f,t)=>`<label>${t}</label><input type="number" step="any" data-s="${k}" data-k="${f}" value="${st[k][f]}">`;
 const sel=(k,f,t,o)=>`<label>${t}</label><select data-s="${k}" data-k="${f}">${o.map((n,i)=>`<option value="${i}"${st[k][f]==i?' selected':''}>${n}</option>`).join('')}</select>`;
-sec.innerHTML='<b>Moja strategia</b>'+['L','S'].map(k=>`<details open><summary>${k==='L'?'▲ Long':'▼ Short'}: kiedy wejść</summary>${F.map(f=>sel(k,f[0],f[1],['nie używam',f[2],f[3]])+(f[4]?num(k,f[4],f[5]):'')).join('')}<b>Kiedy zakończyć (0 = wyłączone)</b><br>${num(k,'x','Po ilu świecach')}${num(k,'tp','Take profit')}${num(k,'sl','Stop loss')}${sel(k,'o','Przy przeciwnym sygnale',['nie','tak'])}<div id="sr${k}"></div></details>`).join('');
+sec.innerHTML='<b>Moja strategia</b><br><label>Spread (koszt transakcji, pkt)</label><input type="number" step="any" min="0" data-k="sp" value="'+(st.sp||0)+'"><label>Opłata za noc (pkt)</label><input type="number" step="any" min="0" data-k="on" value="'+(st.on||0)+'">'+['L','S'].map(k=>`<details open><summary>${k==='L'?'▲ Long':'▼ Short'}: kiedy wejść</summary>${F.map(f=>sel(k,f[0],f[1],['nie używam',f[2],f[3]])+(f[4]?num(k,f[4],f[5]):'')).join('')}<b>Kiedy zakończyć (0 = wyłączone)</b><br>${num(k,'x','Po ilu świecach')}${num(k,'tp','Take profit')}${num(k,'sl','Stop loss')}${sel(k,'o','Przy przeciwnym sygnale',['nie','tak'])}<div id="sr${k}"></div></details>`).join('');
 function results(){const[A,u]=data();['L','S'].forEach(k=>{const T=run(A,k),s=T.reduce((a,b)=>a+b,0);q('#sr'+k).innerHTML=`<p><b class="${s<0?'neg':'pos'}">Wynik: ${+s.toFixed(3)} ${u}</b><br>Transakcje: ${T.length} · trafność: ${T.length<10?'za mało danych':Math.round(T.filter(v=>v>0).length/T.length*100)+'%'}</p>`})}
-sec.oninput=e=>{const d=e.target.dataset;st[d.s][d.k]=Number(e.target.value)||0;put(K+'-s',st);results();upd()};
+sec.oninput=e=>{const d=e.target.dataset;(d.s?st[d.s]:st)[d.k]=Number(e.target.value)||0;put(K+'-s',st);results();upd()};
 const card=document.createElement('div');card.id='npc';card.className='card';q('#op').before(card);
 let pos=J(K+'-p',null),want=false,qty=1,pp=1,cur=null;
 function form(){const l=db.hc.filter(c=>c.o!=null).pop();cur=l?l.c:'';document.body.classList.toggle('np',!pos&&!want);
@@ -859,7 +614,7 @@ const s=['L','S'].filter(k=>sig(A,ema(A,st[k].en),i,st[k])).map(k=>k==='L'?'▲ 
 q('#sig').innerHTML=`<b>Sygnał teraz: ${s.join(' i ')||'brak'}</b>`+(u==='pkt'?`<br>EMA 20: ${ema(A,20)[i].toFixed(3)} · %R: ${Math.round(wr(A,i))} · wstęgi: ${lo.toFixed(3)}–${up.toFixed(3)}`:'');
 if(pos&&q('#pc').value!==''){const d=(q('#pc').value-pos.p)*pos.d,r=st[pos.d>0?'L':'S'],n=Math.floor((Date.now()-pos.t)/18e5);
 const why=r.tp&&d>=r.tp?'take profit':r.sl&&d<=-r.sl?'stop loss':r.x&&n>=r.x?'minęło '+n+' świec':'';
-q('#pl').innerHTML=`<p><b class="${d<0?'neg':'pos'}">Wynik: ${+(d*qty*pp).toFixed(3)}</b>${why?'<br><b>Czas zamknąć: '+why+'</b>':''}</p>`}}
+q('#pl').innerHTML=`<p><b class="${d<0?'neg':'pos'}">Wynik netto: ${+((d-(st.sp||0)-(st.on||0)*Math.round((new Date().setHours(0,0,0,0)-new Date(pos.t).setHours(0,0,0,0))/864e5))*qty*pp).toFixed(3)}</b>${why?'<br><b>Czas zamknąć: '+why+'</b>':''}</p>`}}
 card.oninput=e=>{if(e.target.id==='pq')qty=+e.target.value;if(e.target.id==='pv')pp=+e.target.value;upd()};
 card.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='new')want=true;else if(a==='end'){pos=null;want=false}else{const p=q('#pc').value;if(p==='')return toast('Wpisz cenę.');pos={d:a==='L'?1:-1,p:+p,t:Date.now()};want=false}put(K+'-p',pos);form()};
 const dm=q('#dm');[...dm.parentNode.children].forEach(b=>{if(b.textContent!=='Zmień tryb')b.hidden=true});
@@ -890,5 +645,5 @@ const dm=q('#dm'),add=(t,fn)=>{const b=document.createElement('button');b.type='
 const file=document.createElement('input');file.type='file';file.accept='.json';file.hidden=true;dm.parentNode.append(file);
 add('Eksportuj strategię',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ng.st)],{type:'application/json'}));a.download='ng-strategia.json';a.click()});
 add('Importuj strategię',()=>file.click());
-file.onchange=async()=>{try{const s=JSON.parse(await file.files[0].text());if(!s.L||!s.S)throw 0;localStorage.setItem(K+'-s',JSON.stringify({L:{...B,...s.L},S:{...B,...s.S}}));location.reload()}catch(_){toast('To nie jest plik strategii.')}};
+file.onchange=async()=>{try{const s=JSON.parse(await file.files[0].text());if(!s.L||!s.S)throw 0;localStorage.setItem(K+'-s',JSON.stringify({L:{...B,...s.L},S:{...B,...s.S},sp:+s.sp||0,on:+s.on||0}));location.reload()}catch(_){toast('To nie jest plik strategii.')}};
 })();</script>
