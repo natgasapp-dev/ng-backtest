@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="17">
+<meta name="app-version" content="18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -394,7 +394,7 @@ function candSVG(s){const k=[];for(let i=0;i<10;i++){const o=nm(s.o[i]),h=nm(s.h
  const lb=CN.map((n,i)=>`<text x="${L+i*sx+sx/2}" y="${H-3}" font-size="8" text-anchor="middle" fill="${i>2&&i<7?'var(--gt)':'var(--mu)'}">${n}</text>`).join('');
  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto;margin-top:8px;background:var(--card);border-radius:10px">${gl}${cs}${lb}</svg>`}
 let CDT=null;
-function openCd(t){CDT=t;const x=db.hc[hcIdx(t)],c=x&&x.t===t?x:{t};$('#cdt').textContent='Świeca '+t.replace('T',' ');
+function openCd(t){CDT=t;const x=db.hc[hcIdx(t)],c=x&&x.t===t?x:{t};$('#cdt').textContent='Świeca '+t.slice(0,10).split('-').reverse().join('.')+' '+t.slice(11);
  const f=(k,l,v,ex='')=>`<div class="f fc"><div class="lb"><span class="lt">${l}</span></div><input data-cf="${k}" type="number" step="any" value="${v??''}" ${ex}></div>`;
  const s=(k,l,o,v)=>`<div class="f fc"><div class="lb"><span class="lt">${l}</span></div><select data-cf="${k}"><option value="">–</option>${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select></div>`;
  $('#cdf').innerHTML=f('o','Otwarcie',c.o)+f('h','Najwyżej',c.h)+f('l','Najniżej',c.l)+f('c','Zamknięcie',c.c)+s('k','Kolor (gdy brak cen)',[['g','Zielona'],['r','Czerwona']],c.k)+s('s','Podświeczka',[['g','Zielona'],['r','Czerwona']],c.s)+s('m','Znacznik',[['0','Świeca 0'],['3','Świeca 3']],c.m)+f('pw','%R Willy (−100 do 0)',c.pw,'min="-100" max="0"')+f('pq','%R Williams (−100 do 0)',c.pq,'min="-100" max="0"')+s('pe','EMA względem %R',EM,c.pe)+s('pv','Volume MA względem podświeczki',OPT.vol,c.pv)+s('pp','Podświeczka względem poprzedniej',[['lo','Niższa'],['eq','Taka sama'],['hi','Wyższa']],c.pp)+s('dr','Wynik po świecy 3: kierunek',[['up','W górę'],['down','W dół']],c.dr)+s('wl','The Willy: czy %R dotknęła bandy',OPT.willy,c.wl)+s('bn','Kolor dotkniętej bandy (Willy)',TN,c.bn)+s('wk','Williams: dotknięcie i kolor',TN,c.wk);
@@ -473,9 +473,9 @@ function demo(){}
 function imp(txt,mode){try{const j=JSON.parse(txt),a=Array.isArray(j)?j:j.e;if(!Array.isArray(a))throw 0;const n=a.map(x=>norm({...x,id:x.id||uid()})),tp=(j.tpl||[]).map(x=>({...x,s:norm(x.s)}));
  if(mode==='replace'){db.e=n;db.tpl=tp;if(j.s)db.s={...db.s,...j.s};$('#sp').value=db.s.spread||'';$('#nt').value=db.s.night||'';$('#nr').value=db.s.near??25;toast(`Zaimportowano ${n.length} wpisów (baza nadpisana)`)}
  else{const ids=new Set(db.e.map(e=>e.id)),add=n.filter(e=>!ids.has(e.id)),ti=new Set(db.tpl.map(x=>x.id));db.e.push(...add);db.tpl.push(...tp.filter(x=>!ti.has(x.id)));toast(`Dodano ${add.length}, pominięto duplikaty: ${n.length-add.length}`)}
- if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc()}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
+ if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc();if(j.x){for(const k of ['s','c','p'])if(typeof j.x[k]==='string'&&(k!=='p'||(localStorage.getItem(K+'-p')||'null')==='null'))localStorage.setItem(K+'-'+k,j.x[k]);setTimeout(()=>location.reload(),1500)}}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
 async function dlFile(txt,name){const b=new Blob([txt],{type:'application/json'});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare){const f=new File([b],name,{type:b.type});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4)}
-$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
+$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc,x:Object.fromEntries(['s','c','p'].map(k=>[k,localStorage.getItem(K+'-'+k)]))},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
  if(!DL){try{await dlFile(j,`ng-backtest-${nowS().slice(0,10)}.json`);toast('Wyeksportowano dane')}catch(e){toast('Nie udało się zapisać. Skopiuj tekst z pola poniżej')}return}
  try{await DL.save({filename:`ng-backtest-${nowS().slice(0,10)}.json`,data:j});toast('Wyeksportowano dane')}catch(e){toast(e&&e.code==='declined'?'Anulowano eksport':'Nie udało się zapisać. Skopiuj tekst z pola poniżej')}};
 $('#fi').onchange=async e=>{const f=e.target.files[0];if(f){imp(await f.text(),$('#im').value);e.target.value=''}};
@@ -560,7 +560,7 @@ for(let i=11;i>=-1;i--){const t=fl(now()-i*18e5),c=map.get(t),f=i<0,d=document.c
 const a=document.createElement('button'),b=document.createElement('button');a.type=b.type='button';a.className=f?fut:col(c);b.className=f?fs:(c&&c.s)||'';a.ariaLabel='Świeca '+t.slice(11);b.ariaLabel='Podświeczka '+t.slice(11);
 a.onclick=()=>{if(f)fut=NX[fut];else if(c&&c.o!=null)return toast('Ta świeca ma ceny z importu.');else{hcPut(t,x=>{x.k=NX[x.k||'']||undefined});hcSoon()}draw()};
 b.onclick=()=>{if(f)fs=NX[fs];else{hcPut(t,x=>{x.s=NX[x.s||'']||undefined});hcSoon()}draw()};
-d.append(a,b,f?'następna':i?t.slice(11):'teraz '+t.slice(11));row.append(d)}
+const m=document.createElement('button');m.type='button';m.className='dots';m.textContent='···';m.ariaLabel='Dane świecy '+t.slice(11);m.style.visibility=f?'hidden':'';m.onclick=()=>openCd(t);d.append(m,a,b,f?'następna':i?t.slice(11):'teraz '+t.slice(11));row.append(d)}
 calc2(map)}
 function calc2(map){const end=fl(now()),H=db.hc.filter(c=>col(c)),past=H.filter(c=>c.t<=end).map(c=>({k:col(c),s:c.s||''}));
 if(fut)past.push({k:fut,s:fs});const last=past[past.length-1];if(!last){out.innerHTML='<p class="mu">Zaznacz świece, żeby zobaczyć szanse.</p>';return}
@@ -573,7 +573,7 @@ function demo(){if(sessionStorage.getItem('ng-mode')!=='demo')return;const L=db.
 let p=3,d=1,r=7;const rnd=()=>(r=r*48271%2147483647)/2147483647;db.hc=[];
 for(let i=599;i>=0;i--){if(rnd()<.35)d=-d;const o=p,c=+(o+d*(.002+rnd()*.02)).toFixed(3),s=rnd()<.5?'g':'r';p=c;const t=fl(now()-i*18e5);
 db.hc.push({t,o,h:+(Math.max(o,c)+.005).toFixed(3),l:+(Math.min(o,c)-.005).toFixed(3),c,s})}saveHC()}
-const go=()=>{draw();row.scrollLeft=row.scrollWidth};
+const go=()=>{draw();row.scrollLeft=row.scrollWidth};document.addEventListener('close',e=>{if(e.target.querySelector('#cdt'))go()},true);
 setTimeout(()=>{demo();go();drawDay();drawHC()},1200);document.addEventListener('click',e=>{if(e.target.closest('#nav,#npc'))setTimeout(go,50)});
 })();</script>
 <style>#npc{display:block}#op,#hsub,#str>*:not(#stx),#hist>*:not(.hcc){display:none!important}#hist#hist>.hcc{display:block!important}
@@ -662,3 +662,11 @@ sb.onclick=()=>{es=!es;lock();label()};q('#stx>b').after(sb);
 ['pointerdown','pointermove','click'].forEach(n=>document.addEventListener(n,e=>{if(!ec&&e.target.closest('#tlr,#gg')&&!e.target.closest('.fut'))e.stopPropagation()},true));
 q('#nav').addEventListener('click',()=>{es=ec=false;lock();label()});lock();label();
 })();</script>
+<style>#tlr button.dots{height:24px;border:0;color:var(--mu)}#tlr button.dots+button{height:46px;margin:0}</style>
+<script>TS.splice(0,TS.length,
+['Aktualna','Utwórz pozycję, aby zobaczyć sygnał i świece. Otwierasz Long lub Short, a aplikacja liczy wynik po kosztach.'],
+['Świece','Dotknij „Edytuj świece”. Dotknięcie zmienia kolor, mała kratka to podświeczka, a „···” otwiera dane i ceny świecy. „Następna” pozwala sprawdzić „co jeśli”.'],
+['Historia','Świece wpiszesz ręcznie lub z CSV. Kalendarz sam liczy transakcje i porównuje strategie. Strategie używają tylko świec z cenami.'],
+['Strategia','Dotknij „Edytuj” i ustaw osobno Long i Short: kiedy wejść i kiedy zakończyć.'],
+['Dane','Wpisz spread, opłaty za noc i przelicznik na złote. „Eksportuj dane” zapisuje pełną kopię: świece, strategię, koszty i otwartą pozycję.']);
+if(document.querySelector('#tut').closest('dialog')?.open){TI=0;tut()}</script>
