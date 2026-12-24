@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="18">
+<meta name="app-version" content="19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -568,7 +568,7 @@ const A=H.map(c=>({k:col(c),s:c.s||'',t:c.t}));let best=null;
 for(let L=1;L<=Math.min(20,past.length);L++){let g=0,n=0;const q=past.slice(-L);
 for(let i=L;i<A.length;i++){if(!A.slice(i-L+1,i+1).some((x,j)=>ngGap(A[i-L+j].t,x.t))&&q.every((x,j)=>A[i-L+j].k===x.k)&&(!last.s||A[i-1].s===last.s)){n++;if(A[i].k==='g')g++}}
 if(n<10)break;best={L,n,p:Math.round(g/n*100)}}
-out.innerHTML=best?`<p><b>${fut?'Jeśli następna będzie '+(fut==='g'?'zielona':'czerwona')+', kolejna po niej':'Następna świeca'}:</b><br><span class="pos">▲ zielona ${best.p}%</span> · <span class="neg">▼ czerwona ${100-best.p}%</span></p><p class="mu sm">Taki układ ostatnich ${best.L} świec wystąpił ${best.n} razy.</p>`:'<p class="mu">Za mało danych (mniej niż 10 podobnych układów).</p>'}
+out.innerHTML=best&&Math.abs(best.p-50)<98/Math.sqrt(best.n)?`<p><b>Brak przewagi</b></p><p class="mu sm">Szanse są zbyt bliskie 50/50 jak na ${best.n} przypadków.</p>`:best?`<p><b>${fut?'Jeśli następna będzie '+(fut==='g'?'zielona':'czerwona')+', kolejna po niej':'Następna świeca'}:</b><br><span class="pos">▲ zielona ${best.p}%</span> · <span class="neg">▼ czerwona ${100-best.p}%</span></p><p class="mu sm">Taki układ ostatnich ${best.L} świec wystąpił ${best.n} razy.</p>`:'<p class="mu">Za mało danych (mniej niż 10 podobnych układów).</p>'}
 function demo(){if(sessionStorage.getItem('ng-mode')!=='demo')return;const L=db.hc[db.hc.length-1];if(db.hc.length>99&&L.t>=fl(now()-216e5)&&db.hc.every(c=>c.o!=null))return;
 let p=3,d=1,r=7;const rnd=()=>(r=r*48271%2147483647)/2147483647;db.hc=[];
 for(let i=599;i>=0;i--){if(rnd()<.35)d=-d;const o=p,c=+(o+d*(.002+rnd()*.02)).toFixed(3),s=rnd()<.5?'g':'r';p=c;const t=fl(now()-i*18e5);
@@ -600,11 +600,15 @@ function run1(A,k,S){const r=S[k],o=S[k==='L'?'S':'L'],d=k==='L'?1:-1,E=ema(A,r.
 for(let i=20;i<A.length;i++){if(!sig(A,E,i,r))continue;const p=A[i].c;for(let j=i+1;j<A.length;j++){const x=A[j];let v=null;
 if(r.sl&&(d>0?x.l<=p-r.sl:x.h>=p+r.sl))v=-r.sl;else if(r.tp&&(d>0?x.h>=p+r.tp:x.l<=p-r.tp))v=r.tp;else if((r.x&&j-i>=r.x)||(r.o&&sig(A,E2,j,o)))v=d*(x.c-p);
 if(v!=null){v-=cf.sp+(k==='L'?cf.nl:cf.ns)*Math.round((Date.parse(x.t.slice(0,10))-Date.parse(A[i].t.slice(0,10)))/864e5)||0;T.push(v);(T.m=T.m||[]).push({t:A[i].t,v,k});i=j;break}}}return T}
-window.ng={data,run,st,cf,money};const sec=document.createElement('div');sec.id='stx';sec.className='card';q('#str').prepend(sec);
+window.ng={data,run,st,cf,money,stat:(T,A)=>stat(T,A)};const sec=document.createElement('div');sec.id='stx';sec.className='card';q('#str').prepend(sec);
 const num=(k,f,t)=>`<label>${t}</label><input type="number" step="any" data-s="${k}" data-k="${f}" value="${st[k][f]}">`;
 const sel=(k,f,t,o)=>`<label>${t}</label><select data-s="${k}" data-k="${f}">${o.map((n,i)=>`<option value="${i}"${st[k][f]==i?' selected':''}>${n}</option>`).join('')}</select>`;
 sec.innerHTML='<b>Moja strategia</b>'+['L','S'].map(k=>`<details open><summary>${k==='L'?'▲ Long':'▼ Short'}: kiedy wejść</summary>${F.map(f=>sel(k,f[0],f[1],['nie używam',f[2],f[3]])+(f[4]?num(k,f[4],f[5]):'')).join('')}<b>Kiedy zakończyć (0 = wyłączone)</b><br>${num(k,'x','Po ilu świecach')}${num(k,'tp','Take profit')}${num(k,'sl','Stop loss')}${sel(k,'o','Przy przeciwnym sygnale',['nie','tak'])}<div id="sr${k}"></div></details>`).join('');
-function results(){const[A,u]=data();['L','S'].forEach(k=>{const T=run(A,k),s=T.reduce((a,b)=>a+b,0);q('#sr'+k).innerHTML=`<p><b class="${s<0?'neg':'pos'}">Wynik: ${+s.toFixed(3)} pkt (${money(s)} zł)</b><br>Transakcje: ${T.length} · trafność: ${T.length<10?'za mało danych':Math.round(T.filter(v=>v>0).length/T.length*100)+'%'}</p>`})}
+function stat(T,A){const c=A.length?A[Math.floor(A.length*.7)].t:'',M=[...(T.m||[])].sort((a,b)=>a.t<b.t?-1:1);
+const f=L=>{let s=0,q=0,p=0,dd=0,w=0,l=0,nw=0;for(const{v}of L){s+=v;q+=v*v;p=Math.max(p,s);dd=Math.max(dd,p-s);if(v>0){w+=v;nw++}else l-=v}const n=L.length,m=s/n,d=Math.sqrt((q/n-m*m)*n/(n-1));return{n,s,dd,hit:nw/n,aw:nw?w/nw:0,al:n>nw?l/(n-nw):0,pf:l?(w/l).toFixed(2):'brak strat',t:d>0?m/(d/Math.sqrt(n)):0}};
+const all=f(M),old=f(M.filter(x=>x.t<c)),neu=f(M.filter(x=>x.t>=c));
+return{all,old,neu,v:old.n<10||neu.n<10?'za mało danych':old.s<=0||neu.s<=0?'nie potwierdza się':all.t<2.6?'niepewna, może być przypadek':'potwierdza się'}}
+function results(){const[A]=data(),z=v=>money(v)+' zł';['L','S'].forEach(k=>{const{all:a,old:o,neu:n,v}=stat(run(A,k),A);q('#sr'+k).innerHTML=`<p><b class="${a.s<0?'neg':'pos'}">Wynik: ${+a.s.toFixed(3)} pkt (${z(a.s)})</b><br>Transakcje: ${a.n} · trafność: ${a.n<10?'za mało danych':Math.round(a.hit*100)+'%'}<br>Największe obsunięcie: ${z(a.dd)}<br>Średni zysk: ${z(a.aw)} · średnia strata: ${z(a.al)}<br>Profit factor: ${a.n?a.pf:'–'}<br>Starsze dane: ${z(o.s)} (${o.n}) · nowsze: ${z(n.s)} (${n.n})<br><b>Ocena: ${v}</b></p>`})}
 sec.oninput=e=>{const d=e.target.dataset;(d.s?st[d.s]:st)[d.k]=Number(e.target.value)||0;put(K+'-s',st);results();upd()};
 const card=document.createElement('div');card.id='npc';card.className='card';q('#op').before(card);
 let pos=J(K+'-p',null),want=false,qty=1,pp=1,cur=null;
@@ -640,7 +644,7 @@ let g=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>`<small>${x}</small>`).join('
 for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const t=T.filter(x=>x.t.startsWith(key(d))),s=t.reduce((a,x)=>a+x.v,0);g+=`<button type="button" data-d="${key(d)}">${d}<br>${t.length?`<b class="${cl(s)}">${f(s)}</b>`:''}</button>`}
 card.innerHTML=`<b>Kalendarz transakcji</b><select>${all.map((a,i)=>`<option value="${i}"${i==sel?' selected':''}>${a.n}</option>`).join('')}</select><div class="bar"><button type="button" class="btn s" data-m="-1">‹</button><b>${pl(key(1)).slice(3)}</b><button type="button" class="btn s" data-m="1">›</button></div><div class="mg">${g}</div>`+
 (day?`<p><b>${pl(day)}</b></p>`+(T.filter(x=>x.t.startsWith(day)).sort((a,b)=>a.t<b.t?-1:1).map(x=>`<div class="rw"><span>${x.t.slice(11)} <span class="${x.k==='L'?'pos':'neg'}">${x.k==='L'?'▲ Long':'▼ Short'}</span></span><b class="${cl(x.v)}">${f(x.v)}</b></div>`).join('')||'<p class="mu">Brak transakcji.</p>'):'')+
-'<p><b>Porównanie strategii</b></p>'+[...all].sort((a,b)=>b.s-a.s).map(a=>`<div class="rw"><span>${a.n}<br><small class="mu">${a.T.length} transakcji · ${a.T.length<10?'za mało danych':Math.round(a.w/a.T.length*100)+'%'}</small></span><b class="${cl(a.s)}">${f(a.s)}</b></div>`).join('')}
+'<p><b>Porównanie strategii</b></p><p class="mu sm">Kolejność według starszych danych (70%). Nowsze (30%) służą do sprawdzenia.</p>'+all.map(a=>({...a,x:ng.stat({m:a.T},A)})).sort((a,b)=>b.x.old.s-a.x.old.s).map(a=>`<div class="rw"><span>${a.n}<br><small class="mu">starsze ${f(a.x.old.s)} · nowsze ${f(a.x.neu.s)}<br>Transakcje: ${a.T.length} · obsunięcie ${ng.money(a.x.all.dd)} zł · PF ${a.T.length?a.x.all.pf:'–'}<br><b>${a.x.v}</b></small></span><b class="${cl(a.s)}">${f(a.s)}</b></div>`).join('')}
 card.onchange=e=>{sel=+e.target.value;draw()};
 card.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)m.setMonth(m.getMonth()+ +b.dataset.m);else day=b.dataset.d;draw()};
 tab.onclick=e=>{const v=e.target.dataset.v;if(v==null)return;hist.classList.toggle('kal',v==='k');[...tab.children].forEach(b=>b.className='btn'+(b===e.target?'':' s'));if(v)draw()};
