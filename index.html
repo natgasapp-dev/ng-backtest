@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="21">
+<meta name="app-version" content="22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -578,6 +578,8 @@ setTimeout(()=>{demo();go();drawDay();drawHC()},1200);document.addEventListener(
 })();</script>
 <style>#npc{display:block}#op,#hsub,#str>*:not(#stx),#hist>*:not(.hcc){display:none!important}#hist#hist>.hcc{display:block!important}
 #npc input,#stx input,#stx select{width:100%;margin:4px 0 8px}#stx summary{font-weight:700;margin:12px 0}</style>
+<script>if(sessionStorage.getItem('ng-mode')==='demo'&&!localStorage.getItem(K+'-seed')){const put=(x,v)=>localStorage.setItem(K+x,JSON.stringify(v)),L={c:1,cn:2,e:1,en:20,w:0,wn:-80,b:0,bn:20,v:0,x:6,tp:3,sl:2,o:1,u:2};
+put('-s',{L,S:{...L,c:2,e:2,wn:-20}});put('-c',{sp:.003,nl:.001,ns:.001,step:.001,val:10,qty:2});put('-a',{g:2,hit:50,dd:500,min:1});localStorage.setItem(K+'-seed','1')}</script>
 <script>(()=>{
 const q=s=>document.querySelector(s),J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){toast('Nie udało się zapisać!')}};
 const F=[['c','Ostatnie świece','zielone','czerwone','cn','Ile świec'],['e','Cena względem EMA','powyżej','poniżej','en','Okres EMA'],['w','Williams %R','poniżej','powyżej','wn','Poziom %R'],['b','Wstęga Bollingera','dotyka dolnej','dotyka górnej','bn','Okres wstęgi'],['v','Podświeczka','zielona','czerwona']];
@@ -719,3 +721,8 @@ b.onclick=()=>{const L=J(N,[]),on=window.Notification&&Notification.permission==
 nd.onclick=async e=>{const a=e.target.dataset.a;if(!a)return;if(a==='on')await Notification.requestPermission();nd.close()};
 badge();setTimeout(check,2500);setInterval(check,6e4);document.addEventListener('visibilitychange',check);document.addEventListener('click',e=>{if(e.target.closest('#nav,#npc,#tlr'))setTimeout(check,150)});
 })();</script>
+<script>if(sessionStorage.getItem('ng-mode')==='demo')setTimeout(()=>{const A=db.hc,n=A.length;if(n<100)return;
+const pick=(a,i)=>{const v=a[i%a.length];return Array.isArray(v)?v[0]:v},pr=(i,p)=>{const s=A.slice(Math.max(0,i-p+1),i+1),hi=Math.max(...s.map(x=>x.h)),lo=Math.min(...s.map(x=>x.l));return Math.round((hi-A[i].c)/(hi-lo||1)*-100)};
+if(A.some(x=>x.pq==null)){A.forEach((x,i)=>Object.assign(x,{k:x.c>x.o?'g':'r',pq:pr(i,14),pw:pr(i,21),pe:pick(EM,i>>2),pv:pick(OPT.vol,i>>1),pp:['lo','eq','hi'][i%3],dr:A[Math.min(i+3,n-1)].c>x.c?'up':'down',wl:pick(OPT.willy,i>>2),bn:pick(TN,i>>3),wk:pick(TN,i>>4),m:i%8<4?'0':'3'}));saveHC();drawDay();drawHC()}
+if(!localStorage.getItem(K+'-seed2')){const a=A[n-4],t=Date.parse(a.t);localStorage.setItem(K+'-p',JSON.stringify({d:1,p:a.c,t}));
+localStorage.setItem(K+'-n',JSON.stringify([{id:'d1',txt:'Otwórz ▲ Long (Moja strategia)',at:a.t},{id:'d2',txt:'Zamknij pozycję: take profit',at:A[n-60].t,read:1}]));localStorage.setItem(K+'-seed2','1');setTimeout(()=>location.reload(),600)}},1600)</script>
