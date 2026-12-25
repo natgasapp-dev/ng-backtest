@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="27">
+<meta name="app-version" content="28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -163,7 +163,9 @@ main>section:not([hidden]) .card{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
 .br i{transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}.bdg{animation:pop .3s cubic-bezier(.3,1.5,.5,1) both}dialog[open]{animation:up .25s both}dialog::backdrop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}
 @media(max-width:430px){.hd{gap:1px!important}.hd .btn{padding-left:4px!important;padding-right:4px!important;min-width:0}#bell b{right:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style></head><body>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#str#str>#sim{display:block!important}#sim>b{display:block}#sim input,#sim select{width:100%;margin:4px 0 8px}
+</style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
 <symbol id="ic-strat" viewBox="0 0 16 16"><path d="M1 3h7V1.5h3V3h4v2h-4v1.5H8V5H1zM1 11h3V9.5h3V11h8v2H7v1.5H4V13H1z"/></symbol>
@@ -765,5 +767,28 @@ c.onclick=e=>{const d=e.target.dataset,P=J('-ps',[]),L=ng.data()[0].at(-1);if('n
 setTimeout(draw,1900);q('#nav').addEventListener('click',()=>setTimeout(draw,60));document.addEventListener('close',()=>setTimeout(draw,60),true);
 })();
 }catch(e){console.error(e)}
+try{(()=>{
+const q=s=>document.querySelector(s),c=document.createElement('div');c.id='sim';c.className='card';q('#str').append(c);
+if(sessionStorage.getItem('ng-mode')==='demo'&&!ng.cf.cost){Object.assign(ng.cf,{cost:500,min:1,so:50,cap:10000});localStorage.setItem(K+'-c',JSON.stringify(ng.cf))}
+let sel=0,cap=0,pct=20;
+const z=v=>Math.round(v).toLocaleString('pl-PL')+' zł',s=v=>(v>0?'+':'')+z(v);
+function sim(T,C,re){const f=ng.cf,min=f.min||1;let E=C,D=0,W=0,n=0,P=0,top=0,dd=0;
+for(const x of T){const r=x.v/(f.step||1)*f.val*Math.max(min,Math.floor((re?E:C)*pct/100/f.cost));E+=r;P+=r;top=Math.max(top,P);dd=Math.max(dd,top-P);
+if(!re){if(E>C)W+=E-C;else if(E<C){D+=C-E;n++}E=C}else if(E<min*f.cost){D+=C-E;E=C;n++}}
+return{net:re?E-C-D:W-D,E,D,W,n,dd,roi:((re?E-C-D:W-D)/(C+D)*100).toFixed(1)}}
+function draw(){const S=ngPicks()[1].filter(p=>p[1]),a=S[sel]||S[0],f=ng.cf,C=cap||f.cap,T=[...a[1].m].sort((x,y)=>x.t<y.t?-1:1);
+let h=`<b>Symulacja kapitału</b><label>Strategia</label><select data-k="sel">${S.map((p,i)=>`<option value="${i}"${i==sel?' selected':''}>${p[0]}</option>`).join('')}</select><label>Stała kwota na inwestycje (zł)</label><input type="number" min="0" data-k="cap" value="${C||''}"><label>Część kwoty w jednej transakcji (%)</label><input type="number" min="1" max="100" data-k="pct" value="${pct}">`;
+if(!f.cost||!f.val||!C)h+='<p class="mu">Uzupełnij kwotę, a w „Dane” koszt kontraktu i stawkę.</p>';
+else if(C<(f.min||1)*f.cost)h+=`<p class="neg">Za mała kwota: minimum to ${z((f.min||1)*f.cost)}.</p>`;
+else if(!T.length)h+='<p class="mu">Ta strategia nie ma jeszcze transakcji.</p>';
+else{const A=sim(T,C,true),B=sim(T,C,false),U=ngUI,m=Math.max(Math.abs(A.net),Math.abs(B.net))||1;
+const box=(t,x,l,v)=>`<div class="it"><div class="hdr"><b>${t}</b><b class="${x.net<0?'neg':'pos'}">${s(x.net)}</b></div><div class="br ${x.net<0?'r':''}"><i style="width:${Math.abs(x.net)/m*100}%"></i></div>${U.tiles([[l,v],['Dopłaty razem',`${z(x.D)} (${x.n}×)`],['Zwrot z wpłat',x.roi+'%'],['Największy spadek',z(x.dd)]])}</div>`;
+h+=box('Reinwestowanie',A,'Stan konta na końcu',z(A.E))+box('Stała kwota, zyski wypłacane',B,'Wypłacone',z(B.W));
+const w=A.net>B.net?'Reinwestowanie':'Stała kwota z wypłatami';
+h+=`<p><b>${A.net<0&&B.net<0?'Oba sposoby kończą na minusie. Mniej traci':'Bardziej opłacalne'}: ${w}</b> (różnica ${z(Math.abs(A.net-B.net))}).</p><p class="mu sm">Transakcje z historii: ${T.length}, po kosztach. Większy zysk zwykle oznacza też większy spadek. To nie jest prognoza.</p>`}
+c.innerHTML=h}
+c.onchange=e=>{const k=e.target.dataset.k,v=+e.target.value;if(k==='sel')sel=v;if(k==='cap')cap=v;if(k==='pct')pct=Math.min(100,Math.max(1,v||20));draw()};
+const go=()=>{if(q('#nav .on').dataset.t==='str')draw()};q('#nav').addEventListener('click',()=>setTimeout(go,80));setTimeout(go,2000);
+})()}catch(e){console.error(e)}
 </script>
 </body></html>
