@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="28">
+<meta name="app-version" content="29">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -165,6 +165,8 @@ main>section:not([hidden]) .card{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:430px){.hd{gap:1px!important}.hd .btn{padding-left:4px!important;padding-right:4px!important;min-width:0}#bell b{right:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #str#str>#sim{display:block!important}#sim>b{display:block}#sim input,#sim select{width:100%;margin:4px 0 8px}
+
+#str#str>#sseg{display:flex!important;gap:8px;margin-bottom:12px}#str#str[data-v="0"]>:is(#auto,#sim),#str#str[data-v="1"]>:is(#stx,#sim),#str#str[data-v="2"]>:is(#stx,#auto){display:none!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -491,9 +493,9 @@ function demo(){}
 function imp(txt,mode){try{const j=JSON.parse(txt),a=Array.isArray(j)?j:j.e;if(!Array.isArray(a))throw 0;const n=a.map(x=>norm({...x,id:x.id||uid()})),tp=(j.tpl||[]).map(x=>({...x,s:norm(x.s)}));
  if(mode==='replace'){db.e=n;db.tpl=tp;if(j.s)db.s={...db.s,...j.s};$('#sp').value=db.s.spread||'';$('#nt').value=db.s.night||'';$('#nr').value=db.s.near??25;toast(`Zaimportowano ${n.length} wpisów (baza nadpisana)`)}
  else{const ids=new Set(db.e.map(e=>e.id)),add=n.filter(e=>!ids.has(e.id)),ti=new Set(db.tpl.map(x=>x.id));db.e.push(...add);db.tpl.push(...tp.filter(x=>!ti.has(x.id)));toast(`Dodano ${add.length}, pominięto duplikaty: ${n.length-add.length}`)}
- if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc();if(j.x){for(const k of ['s','c','ps','pl'])if(typeof j.x[k]==='string'&&(k!=='ps'||(localStorage.getItem(K+'-ps')||'[]')==='[]'))localStorage.setItem(K+'-'+k,j.x[k]);setTimeout(()=>location.reload(),1500)}}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
+ if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc();if(j.x){for(const k of ['s','c','ps','pl','j'])if(typeof j.x[k]==='string'&&(k!=='ps'||(localStorage.getItem(K+'-ps')||'[]')==='[]'))localStorage.setItem(K+'-'+k,j.x[k]);setTimeout(()=>location.reload(),1500)}}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
 async function dlFile(txt,name){const b=new Blob([txt],{type:'application/json'});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare){const f=new File([b],name,{type:b.type});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4)}
-$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc,x:Object.fromEntries(['s','c','ps','pl'].map(k=>[k,localStorage.getItem(K+'-'+k)]))},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
+$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc,x:Object.fromEntries(['s','c','ps','pl','j'].map(k=>[k,localStorage.getItem(K+'-'+k)]))},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
  if(!DL){try{await dlFile(j,`ng-backtest-${nowS().slice(0,10)}.json`);toast('Wyeksportowano dane')}catch(e){toast('Nie udało się zapisać. Skopiuj tekst z pola poniżej')}return}
  try{await DL.save({filename:`ng-backtest-${nowS().slice(0,10)}.json`,data:j});toast('Wyeksportowano dane')}catch(e){toast(e&&e.code==='declined'?'Anulowano eksport':'Nie udało się zapisać. Skopiuj tekst z pola poniżej')}};
 $('#fi').onchange=async e=>{const f=e.target.files[0];if(f){imp(await f.text(),$('#im').value);e.target.value=''}};
@@ -616,9 +618,9 @@ return !r.v||x.s===(r.v==1?'g':'r')}
 function run(A,k,S=st){const T=[];T.m=[];for(let i=1,s=0;i<=A.length;i++)if(i==A.length||gap(A[i-1].t,A[i].t)){const r=run1(A.slice(s,i),k,S);T.push(...r);T.m.push(...(r.m||[]));T.o=r.o;s=i}return T}
 function atr(A,i){const s=A.slice(Math.max(0,i-13),i+1);return s.reduce((a,x)=>a+x.h-x.l,0)/s.length}
 function run1(A,k,S){const r=S[k],o=S[k==='L'?'S':'L'],d=k==='L'?1:-1,E=ema(A,r.en),E2=ema(A,o.en),T=[];
-for(let i=20;i<A.length;i++){if(!sig(A,E,i,r))continue;const p=A[i].c,M=r.u==1?p/100:r.u==2?atr(A,i):1,F=cf.so&&cf.val?cf.cost*cf.so/100/cf.val*cf.step:0,SL=F?Math.min(r.sl*M||F,F):r.sl*M,TP=r.tp*M;for(let j=i+1;j<A.length;j++){const x=A[j];let v=null;
+for(let i=20;i<A.length;i++){if(!sig(A,E,i,r))continue;if(!A[i+1])continue;const p=A[i+1].o,M=r.u==1?p/100:r.u==2?atr(A,i):1,F=cf.so&&cf.val?cf.cost*cf.so/100/cf.val*cf.step:0,SL=F?Math.min(r.sl*M||F,F):r.sl*M,TP=r.tp*M;for(let j=i+1;j<A.length;j++){const x=A[j];let v=null;
 if(SL&&(d>0?x.l<=p-SL:x.h>=p+SL))v=-SL;else if(TP&&(d>0?x.h>=p+TP:x.l<=p-TP))v=TP;else if((r.x&&j-i>=r.x)||(r.o&&sig(A,E2,j,o)))v=d*(x.c-p);
-if(v!=null){v-=cf.sp*p/100+(k==='L'?cf.nl:cf.ns)*Math.round((Date.parse(x.t.slice(0,10))-Date.parse(A[i].t.slice(0,10)))/864e5)||0;T.push(v);(T.m=T.m||[]).push({t:A[i].t,v,k});i=j;break}if(j==A.length-1){T.o={k,p,t:A[i].t,SL,TP};i=j}}}return T}
+if(v!=null){v-=cf.sp*p/100+(k==='L'?cf.nl:cf.ns)*Math.round((Date.parse(x.t.slice(0,10))-Date.parse(A[i+1].t.slice(0,10)))/864e5)||0;T.push(v);(T.m=T.m||[]).push({t:A[i+1].t,v,k});i=j;break}if(j==A.length-1){T.o={k,p,t:A[i+1].t,SL,TP};i=j}}}return T}
 window.ng={data,run,st,cf,money,stat:(T,A)=>stat(T,A),now:(A,k,r)=>sig(A,ema(A,r.en),A.length-1,r)};const sec=document.createElement('div');sec.id='stx';sec.className='card';q('#str').prepend(sec);
 const num=(k,f,t)=>`<label>${t}</label><input type="number" step="any" data-s="${k}" data-k="${f}" value="${st[k][f]}">`;
 const sel=(k,f,t,o)=>`<label>${t}</label><select data-s="${k}" data-k="${f}">${o.map((n,i)=>`<option value="${i}"${st[k][f]==i?' selected':''}>${n}</option>`).join('')}</select>`;
@@ -734,7 +736,7 @@ try{
 if(sessionStorage.getItem('ng-mode')==='demo')setTimeout(()=>{const A=db.hc,n=A.length;if(n<100)return;
 const pick=(a,i)=>{const v=a[i%a.length];return Array.isArray(v)?v[0]:v},pr=(i,p)=>{const s=A.slice(Math.max(0,i-p+1),i+1),hi=Math.max(...s.map(x=>x.h)),lo=Math.min(...s.map(x=>x.l));return Math.round((hi-A[i].c)/(hi-lo||1)*-100)};
 if(A.some(x=>x.pq==null)){A.forEach((x,i)=>Object.assign(x,{k:x.c>x.o?'g':'r',pq:pr(i,14),pw:pr(i,21),pe:pick(EM,i>>2),pv:pick(OPT.vol,i>>1),pp:['lo','eq','hi'][i%3],dr:A[Math.min(i+3,n-1)].c>x.c?'up':'down',wl:pick(OPT.willy,i>>2),bn:pick(TN,i>>3),wk:pick(TN,i>>4),m:i%8<4?'0':'3'}));saveHC();drawDay();drawHC()}
-if(!localStorage.getItem(K+'-seed2')){const a=A[n-4],t=Date.parse(a.t);localStorage.setItem(K+'-p',JSON.stringify({d:1,p:a.c,t}));
+if(!localStorage.getItem(K+'-seed2')){const a=A[n-4],t=Date.parse(a.t);localStorage.setItem(K+'-ps',JSON.stringify([{d:1,p:a.c,t,n:'Moja strategia',q:2}]));
 localStorage.setItem(K+'-n',JSON.stringify([{id:'d1',txt:'Otwórz ▲ Long (Moja strategia)',at:a.t},{id:'d2',txt:'Zamknij pozycję: take profit',at:A[n-60].t,read:1}]));localStorage.setItem(K+'-seed2','1');setTimeout(()=>location.reload(),600)}},1600)
 }catch(e){console.error(e)}
 try{
@@ -761,9 +763,9 @@ document.body.classList.toggle('np',!P.length&&!want);
 let h=`<b>Portfel</b><label>Masz pieniędzy (zł)</label><input type="number" min="0" data-cap value="${f.cap||0}"><p class="sm">Wolne: <b>${z((f.cap||0)+J('-pl',0)-used)}</b> · w pozycjach ${z(used)}</p>`;
 h+=P.length?P.map((x,i)=>{const v=cur==null?0:net(x,cur),stop=f.so&&f.val?x.p-x.d*f.cost*f.so/100/f.val*f.step:null;return`<div class="it"><b class="${x.d>0?'pos':'neg'}">${x.d>0?'▲ Long':'▼ Short'}</b> · ${x.n}<br><span class="sm">od ${dt(x.t)} po ${x.p} · ${x.q} kontr.${stop?' · zamknięcie przymusowe '+stop.toFixed(3):''}</span><br><b class="${v<0?'neg':'pos'}">${z(v)}</b> <button type="button" class="btn s" data-end="${i}">Zamknij</button></div>`}).join(''):'<p><b>Brak otwartej pozycji</b></p>';
 if(want){const S=ngPicks()[1].filter(p=>p[1]),a=S.find(p=>p[0]===sel)||S[0],s=ngSize(a[1].x.v);h+=`<label>Strategia</label><select data-st>${S.map(p=>`<option${p[0]===a[0]?' selected':''}>${p[0]}</option>`).join('')}</select><p class="sm">Cena ze świecy: <b>${cur??'brak'}</b><br>Sugestia: <b>${s.t}</b></p><label>Kontrakty</label><input type="number" min="1" data-q value="${s.n||f.min||1}"><div class="bar"><button type="button" class="btn" data-d="1">▲ Long</button><button type="button" class="btn s" data-d="-1">▼ Short</button></div>`}
-else h+=`<div class="bar"><button type="button" class="btn" data-new>Utwórz pozycję</button></div>`;c.innerHTML=h}
+else h+=`<div class="bar"><button type="button" class="btn" data-new>Utwórz pozycję</button></div>`;const D=J('-j',[]);if(D.length)h+=`<details><summary>Dziennik (${D.length}) · ${z(D.reduce((s,x)=>s+x.v,0))}</summary>${D.map(x=>`<div class="it sm"><b class="${x.d>0?'pos':'neg'}">${x.d>0?'▲ Long':'▼ Short'}</b> · ${x.n} · ${x.q} kontr.<br>${dt(x.t)} po ${x.p} → ${dt(x.end)} po ${x.ex}<br><b class="${x.v<0?'neg':'pos'}">${z(x.v)}</b></div>`).join('')}</details>`;c.innerHTML=h}
 c.onchange=e=>{const t=e.target;if('cap'in t.dataset){ng.cf.cap=+t.value||0;put('-c',ng.cf);draw()}if('st'in t.dataset){sel=t.value;draw()}};
-c.onclick=e=>{const d=e.target.dataset,P=J('-ps',[]),L=ng.data()[0].at(-1);if('new'in d){want=true}else if(d.d){const n=+c.querySelector('[data-q]').value;if(!L)return toast('Najpierw wpisz cenę w świecy (···).');if(!(n>=(ng.cf.min||1)))return toast('Minimum '+(ng.cf.min||1)+' kontr.');P.push({d:+d.d,p:L.c,t:Date.now(),n:sel,q:n});put('-ps',P);want=false}else if(d.end){const x=P.splice(+d.end,1)[0];if(L)put('-pl',J('-pl',0)+net(x,L.c));put('-ps',P)}else return;draw()};
+c.onclick=e=>{const d=e.target.dataset,P=J('-ps',[]),L=ng.data()[0].at(-1);if('new'in d){want=true}else if(d.d){const n=+c.querySelector('[data-q]').value;if(!L)return toast('Najpierw wpisz cenę w świecy (···).');if(!(n>=(ng.cf.min||1)))return toast('Minimum '+(ng.cf.min||1)+' kontr.');P.push({d:+d.d,p:L.c,t:Date.now(),n:sel,q:n});put('-ps',P);want=false}else if(d.end){const x=P.splice(+d.end,1)[0];if(L){const v=net(x,L.c);put('-pl',J('-pl',0)+v);put('-j',[{...x,end:Date.now(),ex:L.c,v},...J('-j',[])])}put('-ps',P)}else return;draw()};
 setTimeout(draw,1900);q('#nav').addEventListener('click',()=>setTimeout(draw,60));document.addEventListener('close',()=>setTimeout(draw,60),true);
 })();
 }catch(e){console.error(e)}
@@ -772,17 +774,17 @@ const q=s=>document.querySelector(s),c=document.createElement('div');c.id='sim';
 if(sessionStorage.getItem('ng-mode')==='demo'&&!ng.cf.cost){Object.assign(ng.cf,{cost:500,min:1,so:50,cap:10000});localStorage.setItem(K+'-c',JSON.stringify(ng.cf))}
 let sel=0,cap=0,pct=20;
 const z=v=>Math.round(v).toLocaleString('pl-PL')+' zł',s=v=>(v>0?'+':'')+z(v);
-function sim(T,C,re){const f=ng.cf,min=f.min||1;let E=C,D=0,W=0,n=0,P=0,top=0,dd=0;
+function sim(T,C,re){const f=ng.cf,min=f.min||1;let E=C,D=0,W=0,n=0,P=0,top=0,dd=0,own=0;
 for(const x of T){const r=x.v/(f.step||1)*f.val*Math.max(min,Math.floor((re?E:C)*pct/100/f.cost));E+=r;P+=r;top=Math.max(top,P);dd=Math.max(dd,top-P);
-if(!re){if(E>C)W+=E-C;else if(E<C){D+=C-E;n++}E=C}else if(E<min*f.cost){D+=C-E;E=C;n++}}
-return{net:re?E-C-D:W-D,E,D,W,n,dd,roi:((re?E-C-D:W-D)/(C+D)*100).toFixed(1)}}
+if(!re){if(E>C)W+=E-C;else if(E<C){D+=C-E;n++}E=C}else if(E<min*f.cost){D+=C-E;E=C;n++}own=Math.max(own,D-W)}
+return{net:re?E-C-D:W-D,E,D,W,n,dd,own,roi:((re?E-C-D:W-D)/(C+D)*100).toFixed(1)}}
 function draw(){const S=ngPicks()[1].filter(p=>p[1]),a=S[sel]||S[0],f=ng.cf,C=cap||f.cap,T=[...a[1].m].sort((x,y)=>x.t<y.t?-1:1);
 let h=`<b>Symulacja kapitału</b><label>Strategia</label><select data-k="sel">${S.map((p,i)=>`<option value="${i}"${i==sel?' selected':''}>${p[0]}</option>`).join('')}</select><label>Stała kwota na inwestycje (zł)</label><input type="number" min="0" data-k="cap" value="${C||''}"><label>Część kwoty w jednej transakcji (%)</label><input type="number" min="1" max="100" data-k="pct" value="${pct}">`;
 if(!f.cost||!f.val||!C)h+='<p class="mu">Uzupełnij kwotę, a w „Dane” koszt kontraktu i stawkę.</p>';
 else if(C<(f.min||1)*f.cost)h+=`<p class="neg">Za mała kwota: minimum to ${z((f.min||1)*f.cost)}.</p>`;
 else if(!T.length)h+='<p class="mu">Ta strategia nie ma jeszcze transakcji.</p>';
 else{const A=sim(T,C,true),B=sim(T,C,false),U=ngUI,m=Math.max(Math.abs(A.net),Math.abs(B.net))||1;
-const box=(t,x,l,v)=>`<div class="it"><div class="hdr"><b>${t}</b><b class="${x.net<0?'neg':'pos'}">${s(x.net)}</b></div><div class="br ${x.net<0?'r':''}"><i style="width:${Math.abs(x.net)/m*100}%"></i></div>${U.tiles([[l,v],['Dopłaty razem',`${z(x.D)} (${x.n}×)`],['Zwrot z wpłat',x.roi+'%'],['Największy spadek',z(x.dd)]])}</div>`;
+const box=(t,x,l,v)=>`<div class="it"><div class="hdr"><b>${t}</b><b class="${x.net<0?'neg':'pos'}">${s(x.net)}</b></div><div class="br ${x.net<0?'r':''}"><i style="width:${Math.abs(x.net)/m*100}%"></i></div>${U.tiles([[l,v],['Dopłaty razem',`${z(x.D)} (${x.n}×)`],['Zwrot z wpłat',x.roi+'%'],['Największy spadek',z(x.dd)],['Z własnej kieszeni (maks.)',z(x.own)]])}</div>`;
 h+=box('Reinwestowanie',A,'Stan konta na końcu',z(A.E))+box('Stała kwota, zyski wypłacane',B,'Wypłacone',z(B.W));
 const w=A.net>B.net?'Reinwestowanie':'Stała kwota z wypłatami';
 h+=`<p><b>${A.net<0&&B.net<0?'Oba sposoby kończą na minusie. Mniej traci':'Bardziej opłacalne'}: ${w}</b> (różnica ${z(Math.abs(A.net-B.net))}).</p><p class="mu sm">Transakcje z historii: ${T.length}, po kosztach. Większy zysk zwykle oznacza też większy spadek. To nie jest prognoza.</p>`}
@@ -790,5 +792,8 @@ c.innerHTML=h}
 c.onchange=e=>{const k=e.target.dataset.k,v=+e.target.value;if(k==='sel')sel=v;if(k==='cap')cap=v;if(k==='pct')pct=Math.min(100,Math.max(1,v||20));draw()};
 const go=()=>{if(q('#nav .on').dataset.t==='str')draw()};q('#nav').addEventListener('click',()=>setTimeout(go,80));setTimeout(go,2000);
 })()}catch(e){console.error(e)}
+try{(()=>{const s=document.querySelector('#str'),g=document.createElement('div');g.id='sseg';
+g.innerHTML=['Moja','Automatyczne','Symulacja'].map((n,i)=>`<button type="button" class="btn${i?' s':''}" data-i="${i}">${n}</button>`).join('');s.prepend(g);s.dataset.v=0;
+g.onclick=e=>{const i=e.target.dataset.i;if(i==null)return;s.dataset.v=i;[...g.children].forEach(b=>b.className='btn'+(b===e.target?'':' s'));scrollTo(0,0)}})()}catch(e){console.error(e)}
 </script>
 </body></html>
