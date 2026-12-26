@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="30">
+<meta name="app-version" content="31">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -169,6 +169,9 @@ main>section:not([hidden]) .card{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
 #str#str>#sseg{display:flex!important;gap:8px;margin-bottom:12px}#str#str[data-v="0"]>:is(#auto,#sim),#str#str[data-v="1"]>:is(#stx,#sim),#str#str[data-v="2"]>:is(#stx,#auto){display:none!important}
 
 #gb [data-b=m0],#gb [data-b=m3],[data-m0],[data-m3]{display:none!important}
+
+#str#str[data-v="3"]>#wz,#str#str[data-v="2"]>#sima{display:block!important}#str#str[data-v="3"]>:is(#stx,#auto,#sim){display:none!important}#sseg .btn{padding:0 9px;font-size:13px}
+.qm{width:22px;height:22px;border-radius:50%;border:1px solid var(--ln);background:transparent;color:var(--bl);font-weight:700;margin-left:6px;padding:0}#qhelp{border:0;border-radius:20px;background:var(--card);color:var(--tx);width:min(340px,90vw)}#sima select{width:100%;margin:6px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -709,7 +712,7 @@ return`<div class="it"><div class="hdr"><b>${n}</b><span class="bdg ${v==='potwi
 function drawB(){const[A,P]=picks(),L=A.at(-1);if(!L){ad.innerHTML='<b>Co teraz</b><p class="mu">Brak świec z cenami.</p>';return}
 ad.innerHTML=`<b>Co teraz według strategii</b><p class="mu sm">Świeca ${dt(L.t)}, cena ${L.c}. To statystyka z przeszłości, nie gwarancja.</p>`+P.map(([n,a])=>{if(!a)return'';const t=a.T.find(t=>t.o)?.o,now=['L','S'].find(k=>ng.now(A,k,a.S[k])),k=t?t.k:now,d=k==='L'?1:-1,x=a.x.neu,late=t&&now!==k&&(L.c-t.p)*d>0;
 const [w,c]=!k?['NIE BRAĆ','r']:late?['NIE BRAĆ','r']:a.x.v==='potwierdza się'?['BRAĆ','g']:a.x.v.startsWith('niepewna')?['OSTROŻNIE','a']:['NIE BRAĆ','r'];
-return`<div class="it"><div class="hdr"><b>${n}</b><span class="bdg ${c}">${w}${k?d>0?' ▲ Long':' ▼ Short':''}</span></div><div class="sm mu">${!k?'Warunki wejścia niespełnione':late?'Ruch już częściowo za nami':a.x.v}</div>${tiles([['Trafność (nowsze)',x.n<10?'za mało danych':Math.round(x.hit*100)+'%'],['Średnio na transakcję',x.n?(x.s/x.n/L.c*100).toFixed(2)+'%':'–'],['Ile wydać',window.ngSize?ngSize(a.x.v).t:'–'],['Od '+dt(A[0].t).slice(0,10),z(a.m.reduce((s,v)=>s+v.v,0))]])}${bar(x.n<10?0:x.hit*100)}${chips(A,a.S,k||'L')}${t?`<div class="sm">Sygnał od ${dt(t.t)} po ${t.p.toFixed(3)} · stop loss ${t.SL?(t.p-d*t.SL).toFixed(3):'–'} · take profit ${t.TP?(t.p+d*t.TP).toFixed(3):'–'}</div>`:''}</div>`}).join('')}
+return`<div class="it"><div class="hdr"><b>${n}</b><span class="bdg ${c}">${w}${k?d>0?' ▲ Long':' ▼ Short':''}</span></div><div class="sm mu">${!k?'Warunki wejścia niespełnione':late?'Ruch już częściowo za nami':a.x.v}</div>${tiles([['Trafność (nowsze)',x.n<10?'za mało danych':Math.round(x.hit*100)+'%'],['Średnio na transakcję',x.n?(x.s/x.n/L.c*100).toFixed(2)+'%':'–'],['Ile wydać',window.ngSize?ngSize(a.x.v).t:'–'],['Od '+dt(A[0].t).slice(0,10),z(a.m.reduce((s,v)=>s+v.v,0))]])}${bar(x.n<10?0:x.hit*100)}${k?chips(A,a.S,k):'<div class="sm mu">Aby otworzyć, musi się spełnić:</div>'+chips(A,a.S,'L')+chips(A,a.S,'S')}${t?`<div class="sm">${(JSON.parse(localStorage.getItem(K+'-ps'))||[]).some(p=>p.n===n)?'':'<b>Trwa transakcja, której nie wziąłeś.</b><br>'}Sygnał od ${dt(t.t)} po ${t.p.toFixed(3)} · stop loss ${t.SL?(t.p-d*t.SL).toFixed(3):'–'} · take profit ${t.TP?(t.p+d*t.TP).toFixed(3):'–'}</div>`:''}</div>`}).join('')}
 const NM={c:r=>`${r.cn} ${r.c==1?'zielone':'czerwone'} świece`,e:r=>`cena ${r.e==1?'nad':'pod'} EMA ${r.en}`,w:r=>`%R ${r.w==1?'poniżej':'powyżej'} ${r.wn}`,b:r=>`${r.b==1?'dolna':'górna'} wstęga`,v:r=>`podświeczka ${r.v==1?'zielona':'czerwona'}`};
 const chips=(A,S,k)=>`<div class="chips">${k==='L'?'Long':'Short'}: `+Object.keys(NM).filter(i=>S[k][i]).map(i=>{const ok=A&&ng.now(A,k,{...S[k],c:0,e:0,w:0,b:0,v:0,[i]:S[k][i]});return`<span class="${A?ok?'g':'r':''}">${A?ok?'✓ ':'✗ ':''}${NM[i](S[k])}</span>`}).join('')+'</div>';
 const tiles=l=>`<div class="tg">${l.map(([t,v])=>`<div><small>${t}</small><b>${v}</b></div>`).join('')}</div>`,bar=p=>`<div class="br"><i style="width:${p}%"></i></div>`;
@@ -796,12 +799,258 @@ c.onchange=e=>{const k=e.target.dataset.k,v=+e.target.value;if(k==='sel')sel=v;i
 const go=()=>{if(q('#nav .on').dataset.t==='str')draw()};q('#nav').addEventListener('click',()=>setTimeout(go,80));setTimeout(go,2000);
 })()}catch(e){console.error(e)}
 try{(()=>{const s=document.querySelector('#str'),g=document.createElement('div');g.id='sseg';
-g.innerHTML=['Moja','Automatyczne','Symulacja'].map((n,i)=>`<button type="button" class="btn${i?' s':''}" data-i="${i}">${n}</button>`).join('');s.prepend(g);s.dataset.v=0;
+g.innerHTML=['Moja','Automatyczne','Symulacja','Wzorce'].map((n,i)=>`<button type="button" class="btn${i?' s':''}" data-i="${i}">${n}</button>`).join('');s.prepend(g);s.dataset.v=0;
 g.onclick=e=>{const i=e.target.dataset.i;if(i==null)return;s.dataset.v=i;[...g.children].forEach(b=>b.className='btn'+(b===e.target?'':' s'));scrollTo(0,0)}})()}catch(e){console.error(e)}
 try{(()=>{const q=s=>document.querySelector(s),d=q('#hx').closest('details'),imp=[...d.querySelectorAll('button')].find(b=>b.textContent==='Wczytaj plik CSV');
 d.before(imp,imp.nextElementSibling);d.style.display='none';
 if(sessionStorage.getItem('ng-mode')!=='demo')return;
 const b=document.createElement('button'),t='Resetuj dane demo';b.type='button';b.className='btn s d';b.textContent=t;q('#dm').parentNode.append(b);
 b.onclick=()=>arm(b,t,()=>{Object.keys(localStorage).filter(k=>k===K||k.startsWith(K+'-')).forEach(k=>localStorage.removeItem(k));db.hc=[];idbSet('hc'+K.slice(14),[]).then(()=>location.reload())})})()}catch(e){console.error(e)}
+// NG Backtest: silnik obliczeń. Bez DOM i bez zapisu danych.
+(function (root) {
+const HALF = 18e5, pad = n => String(n).padStart(2, '0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const weekend = t => [0, 6].includes(new Date(t).getDay());
+const COSTS = { spreadPct: 0, nightLong: 0, nightShort: 0, step: 0.001, value: 10, minContracts: 1, contractCost: 500, forcedPct: 0 };
+const RULE = { color: null, count: 2, ema: null, emaN: 20, wr: null, wrAt: -80, band: null, bandN: 20, sub: null, bars: 6, tp: 0, sl: 0, unit: 'pkt', opposite: false };
+
+// Brak świecy w godzinach otwarcia rynku przerywa serię.
+function segments(candles, isClosed) {
+  const out = [[]];
+  candles.forEach((x, i) => {
+    if (i) for (let m = Date.parse(candles[i - 1].t) + HALF, n = 0; m < Date.parse(x.t); m += HALF)
+      if (!isClosed(fmt(new Date(m))) || ++n > 500) { out.push([]); break; }
+    out[out.length - 1].push(x);
+  });
+  return out;
+}
+const last = (c, i, n) => c.slice(Math.max(0, i - n + 1), i + 1);
+const sum = a => a.reduce((s, v) => s + v, 0);
+function ema(c, n) { let e; return c.map(x => e = e === undefined ? x.c : e + (x.c - e) * 2 / (n + 1)); }
+function williams(c, i) { const w = last(c, i, 14), hi = Math.max(...w.map(x => x.h)), lo = Math.min(...w.map(x => x.l)); return hi > lo ? (hi - c[i].c) / (hi - lo) * -100 : -50; }
+function bands(c, i, n) { const v = last(c, i, n).map(x => x.c), m = sum(v) / v.length, d = Math.sqrt(sum(v.map(a => (a - m) ** 2)) / v.length); return [m - 2 * d, m + 2 * d]; }
+const range = (c, i) => { const w = last(c, i, 14); return sum(w.map(x => x.h - x.l)) / w.length; };
+
+function matches(c, i, r, avg) {
+  const x = c[i];
+  if (!(r.color || r.ema || r.wr || r.band || r.sub)) return false;
+  if (r.color) for (let j = 0; j < r.count; j++) { const y = c[i - j]; if (!y || !(r.color === 'g' ? y.c > y.o : y.c < y.o)) return false; }
+  if (r.ema && !(r.ema === 'above' ? x.c > avg[i] : x.c < avg[i])) return false;
+  if (r.wr && !(r.wr === 'below' ? williams(c, i) < r.wrAt : williams(c, i) > r.wrAt)) return false;
+  if (r.band) { const [lo, up] = bands(c, i, r.bandN); if (!(r.band === 'lower' ? x.l <= lo : x.h >= up)) return false; }
+  return !r.sub || x.s === r.sub;
+}
+
+// Jedna pozycja naraz. Wejście na otwarciu świecy po sygnale. SL ma pierwszeństwo przed TP.
+function backtest(candles, rules, costs = COSTS, isClosed = weekend) {
+  const trades = [], forced = costs.forcedPct ? costs.contractCost * costs.forcedPct / 100 / costs.value * costs.step : 0;
+  let open = null, signal = 0;
+  for (const c of segments(candles, isClosed)) {
+    const avg = { 1: ema(c, rules.long.emaN), [-1]: ema(c, rules.short.emaN) }, rule = s => s > 0 ? rules.long : rules.short;
+    const hit = (i, s) => matches(c, i, rule(s), avg[s]);
+    let pos = null, next = 0;
+    signal = 0;
+    c.forEach((x, i) => {
+      if (next) {
+        const r = rule(next), m = r.unit === 'pct' ? x.o / 100 : r.unit === 'range' ? range(c, i - 1) : 1;
+        const sl = r.sl * m;
+        pos = { side: next, entry: x.o, entryT: x.t, start: i, sl: forced ? Math.min(sl || forced, forced) : sl, tp: r.tp * m };
+        next = 0;
+      }
+      if (pos) {
+        const { side, entry, sl, tp } = pos, r = rule(side);
+        let exit = null, reason = '';
+        if (sl && (side > 0 ? x.l <= entry - sl : x.h >= entry + sl)) { exit = entry - side * sl; reason = 'stop loss'; }
+        else if (tp && (side > 0 ? x.h >= entry + tp : x.l <= entry - tp)) { exit = entry + side * tp; reason = 'take profit'; }
+        else if (r.bars && i - pos.start + 1 >= r.bars) { exit = x.c; reason = 'czas'; }
+        else if (r.opposite && hit(i, -side)) { exit = x.c; reason = 'przeciwny sygnał'; }
+        if (exit !== null) {
+          const nights = Math.round((Date.parse(x.t.slice(0, 10)) - Date.parse(pos.entryT.slice(0, 10))) / 864e5);
+          const cost = costs.spreadPct / 100 * entry + (side > 0 ? costs.nightLong : costs.nightShort) * nights;
+          trades.push({ side, entry, entryT: pos.entryT, exit, exitT: x.t, reason, points: side * (exit - entry) - cost });
+          pos = null;
+        }
+      }
+      if (!pos && i >= 19) {
+        const s = hit(i, 1) === hit(i, -1) ? 0 : hit(i, 1) ? 1 : -1;
+        if (s) { if (i < c.length - 1) next = s; else signal = s; }
+      }
+    });
+    open = pos;
+  }
+  return { trades, open, signal };
+}
+
+function stats(trades) {
+  const v = trades.map(t => t.points), n = v.length, total = sum(v), wins = v.filter(a => a > 0), loss = -sum(v.filter(a => a <= 0));
+  let acc = 0, top = 0, maxDD = 0;
+  for (const a of v) { acc += a; top = Math.max(top, acc); maxDD = Math.max(maxDD, top - acc); }
+  const mean = total / n, sd = Math.sqrt(sum(v.map(a => (a - mean) ** 2)) / (n - 1));
+  return { n, total, maxDD, winRate: n ? wins.length / n : 0, avgWin: wins.length ? sum(wins) / wins.length : 0,
+    avgLoss: n > wins.length ? loss / (n - wins.length) : 0, profitFactor: loss ? sum(wins) / loss : null, t: sd > 0 ? mean / (sd / Math.sqrt(n)) : 0 };
+}
+// Ocena tylko na nowszych 30% danych.
+function evaluate(candles, trades) {
+  const cut = candles.length ? candles[Math.floor(candles.length * 0.7)].t : '';
+  const all = stats(trades), older = stats(trades.filter(t => t.entryT < cut)), newer = stats(trades.filter(t => t.entryT >= cut));
+  const verdict = older.n < 10 || newer.n < 10 ? 'za mało danych' : older.total <= 0 || newer.total <= 0 ? 'nie potwierdza się' : newer.t < 2.6 ? 'niepewna' : 'potwierdza się';
+  return { all, older, newer, verdict };
+}
+
+function autoStrategies(candles, costs = COSTS, isClosed = weekend) {
+  const entries = [[{ color: 'g' }, { color: 'r' }], [{ color: 'g', ema: 'above' }, { color: 'r', ema: 'below' }], [{ ema: 'above', emaN: 50 }, { ema: 'below', emaN: 50 }],
+    [{ color: 'g', count: 3 }, { color: 'r', count: 3 }], [{ wr: 'below' }, { wr: 'above', wrAt: -20 }], [{ band: 'lower' }, { band: 'upper' }]];
+  const found = [];
+  for (const [l, s] of entries) for (const bars of [3, 6, 12]) for (const tp of [0, 2, 4]) for (const sl of [0, 2, 4]) {
+    const exit = { bars, tp, sl, unit: 'range' }, rules = { long: { ...RULE, ...l, ...exit }, short: { ...RULE, ...s, ...exit } };
+    const result = backtest(candles, rules, costs, isClosed);
+    found.push({ rules, result, score: evaluate(candles, result.trades) });
+  }
+  const ok = found.filter(f => f.score.older.n >= 20);
+  const best = (name, key) => ok.length ? [{ name, ...[...ok].sort((a, b) => key(b.score.older) - key(a.score.older))[0] }] : [];
+  return [...best('Najwyższa trafność', s => s.winRate), ...best('Najwięcej zarobku', s => s.total),
+    ...best('Najbezpieczniejsza', s => s.total > 0 ? s.total / (s.maxDD || 1e-9) : s.total - 1e9), ...best('Najlepsza matematycznie', s => s.t)];
+}
+
+const money = (points, contracts, k = COSTS) => points / k.step * k.value * contracts;
+
+function simulate(trades, { capital, part = 0.2, reinvest }, costs = COSTS) {
+  const min = costs.minContracts * costs.contractCost;
+  if (capital < min) return null;
+  let equity = capital, deposits = 0, withdrawn = 0, topUps = 0, acc = 0, top = 0, maxDD = 0, ownMax = 0;
+  for (const t of trades) {
+    const n = Math.max(costs.minContracts, Math.floor((reinvest ? equity : capital) * part / costs.contractCost));
+    const r = money(t.points, n, costs);
+    equity += r; acc += r; top = Math.max(top, acc); maxDD = Math.max(maxDD, top - acc);
+    if (!reinvest) {
+      if (equity > capital) withdrawn += equity - capital;
+      else if (equity < capital) { deposits += capital - equity; topUps++; }
+      equity = capital;
+    } else if (equity < min) { deposits += capital - equity; topUps++; equity = capital; }
+    ownMax = Math.max(ownMax, deposits - withdrawn);
+  }
+  return { net: reinvest ? equity - capital - deposits : withdrawn - deposits, equity, deposits, withdrawn, topUps, maxDD, ownMax };
+}
+
+const NG = { fmt, weekend, segments, ema, williams, bands, range, matches, backtest, stats, evaluate, autoStrategies, simulate, money, COSTS, RULE };
+root.NG = NG;
+if (typeof module !== 'undefined') module.exports = NG;
+})(typeof window !== 'undefined' ? window : globalThis);
+// NG Backtest: szukanie wzorców sekwencyjnych. Wymaga silnik.js.
+(function (root) {
+const NG = root.NG || require('./silnik.js');
+function events(c) {
+  const e = NG.ema(c, 20), wr = c.map((_, i) => NG.williams(c, i)), avg = c.map((_, i) => NG.range(c, i)), band = c.map((_, i) => NG.bands(c, i, 20));
+  const before = i => c.slice(Math.max(0, i - 10), i), hour = x => +x.t.slice(11, 13);
+  return [['zielona świeca', x => x.c > x.o], ['czerwona świeca', x => x.c < x.o],
+    ['duża zielona', (x, i) => x.c - x.o > avg[i]], ['duża czerwona', (x, i) => x.o - x.c > avg[i]], ['mała świeca', (x, i) => Math.abs(x.c - x.o) < avg[i] * .2],
+    ['przebicie EMA w górę', (x, i) => i && c[i - 1].c <= e[i - 1] && x.c > e[i]], ['przebicie EMA w dół', (x, i) => i && c[i - 1].c >= e[i - 1] && x.c < e[i]],
+    ['%R od −100 do −80', (x, i) => wr[i] <= -80], ['%R od −20 do 0', (x, i) => wr[i] >= -20],
+    ['dotknięcie dolnej wstęgi', (x, i) => x.l <= band[i][0]], ['dotknięcie górnej wstęgi', (x, i) => x.h >= band[i][1]],
+    ['nowy dołek z 10 świec', (x, i) => i > 9 && x.l < Math.min(...before(i).map(y => y.l))], ['nowy szczyt z 10 świec', (x, i) => i > 9 && x.h > Math.max(...before(i).map(y => y.h))],
+    ['podświeczka zielona', x => x.s === 'g'], ['podświeczka czerwona', x => x.s === 'r'],
+    ['godzina 0–8', x => hour(x) < 8], ['godzina 8–16', x => hour(x) >= 8 && hour(x) < 16], ['godzina 16–24', x => hour(x) >= 16]
+  ].map(([name, f]) => ({ name, on: c.map((x, i) => !!f(x, i)) }));
+}
+// Kroki po kolei, każdy najwyżej `gap` świec po poprzednim; `not` nie może wystąpić po drodze.
+function signals(E, p, n) {
+  const seen = p.steps.map(() => -1e9), out = [], last = p.steps.length - 1;
+  let block = -1e9;
+  for (let i = 0; i < n; i++) {
+    for (let k = last; k > 0; k--) if (E[p.steps[k]].on[i] && seen[k - 1] < i && i - seen[k - 1] <= p.gap && block <= seen[k - 1]) seen[k] = i;
+    if (E[p.steps[0]].on[i]) seen[0] = i;
+    if (seen[last] === i) out.push(i);
+    if (p.not !== null && E[p.not].on[i]) block = i;
+  }
+  return out;
+}
+function score(v) {
+  const n = v.length, total = v.reduce((s, x) => s + x, 0), mean = total / n, sd = Math.sqrt(v.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1));
+  return { n, total, winRate: v.filter(x => x > 0).length / n, t: n > 1 && sd > 0 ? mean / (sd / Math.sqrt(n)) : 0 };
+}
+// Szuka na starszych 60% danych, sprawdza na nowszych 40%.
+function search(candles, { spreadPct = 0 } = {}) {
+  const parts = NG.segments(candles, isClosed).map(c => ({ c, E: events(c) })), cut = candles[Math.floor(candles.length * .6)].t;
+  const names = parts[0].E.map(e => e.name), tested = new Map();
+  const run = p => {
+    const key = JSON.stringify(p);
+    if (tested.has(key)) return;
+    const train = [], test = [];
+    for (const { c, E } of parts) {
+      let free = 0;
+      for (const i of signals(E, p, c.length)) {
+        const a = i + 1, b = a + p.bars - 1;
+        if (i < free || b >= c.length) continue;
+        (c[a].t < cut ? train : test).push(p.side * (c[b].c - c[a].o) - spreadPct / 100 * c[a].o);
+        free = b;
+      }
+    }
+    const s = score(train);
+    tested.set(key, { p, train: s, test: score(test), rank: s.n >= 20 ? s.t : -1e9 });
+  };
+  const top = () => [...tested.values()].sort((a, b) => b.rank - a.rank).slice(0, 30);
+  names.forEach((_, e) => [1, -1].forEach(side => [3, 6, 12].forEach(bars => run({ steps: [e], gap: 0, not: null, side, bars }))));
+  for (let step = 0; step < 2; step++) for (const { p } of top()) if (p.steps.length < 3) names.forEach((_, e) => [3, 10].forEach(gap => run({ ...p, steps: [...p.steps, e], gap })));
+  for (const { p } of top()) if (p.steps.length > 1) names.forEach((_, not) => run({ ...p, not }));
+  const found = [], used = new Set();
+  for (const r of [...tested.values()].sort((a, b) => b.rank - a.rank)) {
+    const key = r.p.steps.join() + r.p.side;
+    if (r.rank < 2 || used.has(key) || r.test.n < 8 || r.test.total <= 0) continue;
+    used.add(key);
+    found.push({ ...r, verdict: r.test.t >= 2.5 ? 'potwierdza się' : 'niepewna', text: r.p.steps.map(i => names[i]).join(` → (do ${r.p.gap} świec) `) + (r.p.not === null ? '' : `, po drodze bez: ${names[r.p.not]}`) });
+    if (found.length === 5) break;
+  }
+  return { tested: tested.size, found };
+}
+// Losowe świece; opcjonalnie z ukrytym wzorcem, który powtarza się co 50–90 świec.
+function sample(seed, hidden) {
+  let r = seed % 2147483646 + 1, p = 3, at = 40, i = 0;
+  const rnd = () => (r = r * 48271 % 2147483647) / 2147483647, out = [], side = rnd() < .5 ? 1 : -1;
+  for (let m = new Date(2026, 6, 1).getTime(); out.length < 3000; m += 18e5) {
+    const t = NG.fmt(new Date(m));
+    if (NG.weekend(t)) continue;
+    let d = (rnd() - .5) * .02;
+    if (hidden) {
+      const k = i - at;
+      if (k === 0) d = -.045 * side;
+      if (k === 2) d = .04 * side;
+      if (k > 2 && k < 10) d += .012 * side;
+      if (k === 10) at = i + 40 + Math.floor(rnd() * 40);
+    }
+    const o = p, c = o + d;
+    out.push({ t, o, c, h: Math.max(o, c) + rnd() * .004, l: Math.min(o, c) - rnd() * .004, s: rnd() < .5 ? 'g' : 'r' });
+    p = c; i++;
+  }
+  const text = side > 0 ? 'duża czerwona → duża zielona → wzrost (Long)' : 'duża zielona → duża czerwona → spadek (Short)';
+  return { candles: out, secret: hidden ? text : 'brak, czysty przypadek' };
+}
+const api = { events, signals, search, sample };
+root.Wzorce = api;
+if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+try{(()=>{
+const q=s=>document.querySelector(s),card=id=>{const d=document.createElement('div');d.id=id;d.className='card';q('#str').append(d);return d},demo=sessionStorage.getItem('ng-mode')==='demo';
+const w=card('wz'),btn=(t,k)=>`<button type="button" class="btn${k==='m'?'':' s'}" data-w="${k}">${t}</button>`;
+w.innerHTML='<b>Wzorce</b><p class="mu sm">Sekwencje zdarzeń, także z warunkiem „coś się nie wydarzyło”. Szukane na starszych 60% świec, sprawdzane na nowszych.</p><div class="bar">'+btn('Szukaj w moich danych','m')+(demo?btn('Losuj z ukrytym wzorcem','h')+btn('Losuj czysty przypadek','r'):'')+'</div><div id="wzr"></div>';
+function find(A,secret){const out=q('#wzr');if(A.length<500){out.innerHTML=`<p class="mu">Potrzeba co najmniej 500 świec z cenami (masz ${A.length}).</p>`;return}
+const r=Wzorce.search(A,{spreadPct:ng.cf.sp||0}),L=NG.segments(A,isClosed).at(-1),E=Wzorce.events(L),n=L.length;
+out.innerHTML=`<p class="sm">Sprawdzono ${r.tested} kombinacji.</p>`+(r.found.map(f=>{const p=f.p,now=Wzorce.signals(E,p,n).at(-1)===n-1;let done=0;for(let k=1;k<p.steps.length;k++)if(Wzorce.signals(E,{...p,steps:p.steps.slice(0,k)},n).at(-1)>=n-p.gap)done=k;const ok=f.verdict==='potwierdza się';
+return`<div class="it"><div class="hdr"><b>${p.side>0?'▲ Long':'▼ Short'}</b><span class="bdg ${now?ok?'g':'a':'r'}">${now?ok?'BRAĆ':'OSTROŻNIE':'NIE BRAĆ'}</span></div><div class="sm">${f.text}</div><div class="sm mu">${f.verdict} · nowsze: ${f.test.n} transakcji, trafność ${Math.round(f.test.winRate*100)}% · wyjście po ${p.bars} świecach</div>${now?'':`<div class="sm">Czekamy na: <b>${E[p.steps[done]].name}</b></div>`}</div>`}).join('')||'<p>Nie znaleziono wzorca, który się sprawdza.</p>')+(secret?`<details><summary>Pokaż, co było ukryte</summary>${secret}</details>`:'')}
+w.onclick=e=>{const k=e.target.dataset.w;if(!k)return;q('#wzr').textContent='Liczę…';setTimeout(()=>{if(k==='m')find(ng.data()[0]);else{const s=Wzorce.sample(Date.now(),k==='h');find(s.candles,s.secret)}},50)};
+const sa=card('sima');let so=0,plus=false;
+function all(){const f=ng.cf;if(!f.cost||!f.cap){sa.innerHTML='<b>Wszystkie strategie naraz</b><p class="mu">Uzupełnij portfel i koszt kontraktu.</p>';return}
+const k={step:f.step,value:f.val,minContracts:f.min||1,contractCost:f.cost},stop=f.so?f.cost*f.so/100/f.val*f.step:1e9;
+const R=ngPicks()[1].filter(p=>p[1]).map(([n,a])=>{const t=[...a.m].sort((x,y)=>x.t<y.t?-1:1).map(x=>({points:Math.max(x.v,-stop)})),s=re=>NG.simulate(t,{capital:f.cap,reinvest:re},k);return{n,a:s(true),b:s(false)}}).filter(r=>r.a&&(!plus||Math.max(r.a.net,r.b.net)>0)).sort((x,y)=>[y.a.net-x.a.net,y.b.net-x.b.net,x.b.ownMax-y.b.ownMax][so]);
+const z=v=>Math.round(v).toLocaleString('pl-PL')+' zł';
+sa.innerHTML=`<b>Wszystkie strategie naraz</b><select data-so>${['Sortuj: reinwestowanie','Sortuj: stała kwota','Sortuj: najmniej z kieszeni'].map((t,i)=>`<option value="${i}"${i==so?' selected':''}>${t}</option>`).join('')}</select><label><input type="checkbox" data-pl${plus?' checked':''}> tylko na plusie</label>`+R.map(r=>`<div class="it sm"><b>${r.n}</b><br>Reinwestowanie: <b class="${r.a.net<0?'neg':'pos'}">${z(r.a.net)}</b> · stała kwota: <b class="${r.b.net<0?'neg':'pos'}">${z(r.b.net)}</b><br>Z kieszeni maks.: ${z(r.b.ownMax)}</div>`).join('')}
+sa.onchange=e=>{if('so'in e.target.dataset)so=+e.target.value;else plus=e.target.checked;all()};
+document.addEventListener('click',e=>{if(e.target.closest('#sseg,#nav'))setTimeout(()=>{if(q('#str').dataset.v==='2'&&!q('#str').hidden)all()},60)});
+const H={'Spread':'Różnica między ceną kupna i sprzedaży, koszt każdej transakcji.','Opłata za noc':'Koszt trzymania pozycji przez północ.','Trafność':'Odsetek transakcji zakończonych zyskiem.','bsunięcie':'Największy spadek od szczytu zysków do dołka.','Profit factor':'Suma zysków podzielona przez sumę strat. Powyżej 1 zarabia.','EMA':'Średnia cen, w której nowsze świece ważą więcej.','%R':'Miejsce ceny w zakresie z 14 świec: −100 to dno, 0 to szczyt.','stęg':'Pasmo wokół średniej, szersze przy większych wahaniach.','Take profit':'Cena, przy której zysk zamyka się sam.','Stop loss':'Cena, przy której strata zamyka pozycję.','odświeczka':'Mały znacznik pod świecą (wolumen).','Średni zysk':'Przeciętny zysk z udanej transakcji.','Średnia strata':'Przeciętna strata z nieudanej transakcji.','Nowsze':'Ostatnie 30% historii, sprawdzian strategii.','Starsze':'Pierwsze 70% historii, na nich strategia jest wybierana.','Ile wydać':'Sugerowana wielkość pozycji według oceny i portfela.','Dopłaty':'Ile trzeba dołożyć po stratach.'};
+const G={'EMA':[['M0 62L200 30','EMA']],'stęg':[['M0 14L200 8','górna wstęga'],['M0 80L200 74','dolna wstęga']],'Take profit':[['M0 14L200 14','take profit']],'Stop loss':[['M0 78L200 78','stop loss']],'bsunięcie':[['M90 20L90 52','obsunięcie']]};
+const d=document.createElement('dialog');d.id='qhelp';document.body.append(d);d.onclick=()=>d.close();
+const show=k=>{d.innerHTML=`<b>${k==='bsunięcie'?'Obsunięcie':k==='stęg'?'Wstęgi':k==='odświeczka'?'Podświeczka':k}</b><p>${H[k]}</p>`+(G[k]?`<svg viewBox="0 0 200 90" width="100%" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 70L30 40L60 55L90 20L120 52L150 30L200 36"/>${G[k].map(([p,t])=>`<path d="${p}" stroke="#0a84ff" stroke-dasharray="4"/><text x="${p.startsWith('M90')?96:4}" y="${+p.split(/[ L]/)[1]-3}" font-size="9" fill="#0a84ff" stroke="none">${t}</text>`).join('')}</svg>`:'')+'<p class="mu sm">Dotknij, aby zamknąć.</p>';d.showModal()};
+const add=()=>document.querySelectorAll('main label,main .tg small,main summary').forEach(e=>{if(e.querySelector('.qm'))return;const k=Object.keys(H).find(k=>e.textContent.includes(k));if(!k)return;const b=document.createElement('button');b.type='button';b.className='qm';b.textContent='?';b.ariaLabel='Co to znaczy';b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();show(k)};e.append(b)});
+new MutationObserver(add).observe(q('main'),{childList:true,subtree:true});add();
+})()}catch(e){console.error(e)}
 </script>
 </body></html>
