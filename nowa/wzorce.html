@@ -1,0 +1,15 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NG Backtest: wzorce</title>
+<style>:root{color-scheme:light dark}body{font-family:-apple-system,system-ui,sans-serif;max-width:600px;margin:auto;padding:16px}article,details{border:1px solid #8884;border-radius:16px;padding:14px;margin:10px 0}button{font:inherit;font-weight:600;border:0;border-radius:99px;padding:12px 18px;margin:4px 0;background:#0a84ff;color:#fff}</style></head><body>
+<h1>Szukanie wzorców</h1><p>Wynik liczy się teraz, na świeżo wylosowanych świecach.</p>
+<button data-h="1">Losuj z ukrytym wzorcem</button> <button data-h="">Losuj czysty przypadek</button><main id="m"></main>
+<script src="silnik.js"></script><script src="wzorce.js"></script><script>
+document.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const m = document.getElementById('m'); m.textContent = 'Liczę…';
+  setTimeout(() => {
+    const s = Wzorce.sample(Date.now(), !!b.dataset.h), t0 = performance.now(), r = Wzorce.search(s.candles);
+    m.innerHTML = `<p>Sprawdzono ${r.tested} kombinacji w ${((performance.now() - t0) / 1000).toFixed(1)} s.</p>` + (r.found.map(f =>
+      `<article><b>${f.p.side > 0 ? '▲ Long' : '▼ Short'} · ${f.verdict}</b><p>${f.text}</p>Wyjście po ${f.p.bars} świecach. Nowsze dane: ${f.test.n} transakcji, trafność ${Math.round(f.test.winRate * 100)}%.</article>`).join('') || '<p>Nie znaleziono wzorca, który się sprawdza.</p>') +
+      `<details><summary>Pokaż, co było ukryte</summary>${s.secret}</details>`;
+  }, 50);
+});
+</script></body></html>
