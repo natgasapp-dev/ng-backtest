@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="35">
+<meta name="app-version" content="36">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -179,6 +179,8 @@ main>section:not([hidden]) .card{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:600px){.bar,.lt,.chips{gap:10px;flex-wrap:wrap}main .btn{min-height:48px}main label{display:block;margin-top:12px}.it{padding:18px 0}.tg{gap:10px}main summary{padding:12px 0}#tlr{gap:10px}main .card{margin-bottom:16px}}
 
 #qhelp{max-height:85vh;overflow:auto}
+
+.fold>summary,.lt summary{cursor:pointer;color:var(--bl);font-weight:600;font-size:13px}.lt>details{width:100%}.lt>details[open]>*:not(summary){margin:6px 6px 0 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -1117,5 +1119,33 @@ try{(()=>{const main=document.querySelector('main'),re=/(\d+)(?:\.(\d+))?(?=[ \u
 const fix=()=>{const w=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const v=n.nodeValue.replace(re,(m,i,d)=>i.replace(/\B(?=(\d{3})+$)/g,'\u00a0')+(d?','+(d+'0').slice(0,2):''));if(v!==n.nodeValue)n.nodeValue=v}};
 new MutationObserver(fix).observe(main,{childList:true,subtree:true});fix();
 setTimeout(()=>{const d=document.querySelector('#gd'),L=db.hc[db.hc.length-1];if(L&&!db.hc.some(c=>c.t.startsWith(d.value))){d.value=L.t.slice(0,10);drawDay()}},2200)})()}catch(e){console.error(e)}
+try{(()=>{const q=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),main=q('main');
+const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e};
+const fold=(title,nodes)=>{const d=make('details','fold');d.append(make('summary','',title),...nodes);return d};
+function tidy(){
+// 5, 7: karty zwiniete do nazwy i oceny
+all('#adv .it,#auto .it').forEach(c=>{const h=c.querySelector(':scope>.hdr');if(!h||c.querySelector(':scope>.fold'))return;const keep=c.closest('#adv')?h.nextElementSibling:null;c.append(fold('Szczegóły',[...c.children].filter(e=>e!==h&&e!==keep)))});
+const sd=q('#stdesc');if(sd&&sd.firstElementChild&&!sd.querySelector('.fold'))sd.append(fold('Opis: kiedy Long i kiedy Short',[...sd.children]));
+// 5: jeden werdykt Twojej strategii na gorze
+const m=[...all('#adv .it')].find(c=>c.querySelector('.hdr b')?.textContent==='Moja strategia');if(m){let t=q('#top1');if(!t){t=make('div','card');t.id='top1';q('#today').prepend(t)}const v=m.querySelector('.hdr').outerHTML+m.querySelector('.hdr').nextElementSibling.outerHTML;if(t.dataset.v!==v){t.dataset.v=v;t.innerHTML=v}}
+// 6: ukryj pola nieuzywanych warunkow
+all('#stx select[data-k]').forEach(s=>{const i=s.parentNode.querySelector(`[data-s="${s.dataset.s}"][data-k="${s.dataset.k}n"]`);if(i)i.style.display=i.previousElementSibling.style.display=s.value==='0'?'none':''});
+// 8: filtry w jednym panelu
+all('.lt').forEach(b=>{if(!b.querySelector(':scope>details'))b.append(fold('Filtruj i sortuj',[...b.childNodes]))})}
+// 6: wyniki nad ustawieniami
+const st=q('#stx'),first=st.querySelector('details');if(first){const box=make('div','');box.append(q('#srL'),q('#srS'));first.before(box)}
+st.addEventListener('input',tidy);
+// 9, 10, 11: porzadek w Danych
+const bar=q('#dm').parentNode,card=title=>{const c=make('div','card'),b=make('div','bar');c.append(make('b','',title),b);q('#data').append(c);return b};
+const app=card('Aplikacja'),btns=[...bar.children].filter(b=>!b.hidden);
+const rc=q('#rc');if(rc){rc.textContent='↻ Przelicz od nowa';app.append(rc)}
+const ins=q('#ins');if(ins)app.append(ins);
+const demo=btns.filter(b=>/demo|Losuj/.test(b.textContent)),secret=bar.nextElementSibling;
+btns.filter(b=>!demo.includes(b)).forEach(b=>app.append(b));
+if(demo.length){const d=card('Demo');d.append(...demo);if(secret&&secret.tagName==='DETAILS')d.after(secret)}
+const del=[...all('#hist button')].find(b=>b.textContent.trim()==='Usuń wszystkie świece');if(del)card('Usuwanie').append(del);
+if(![...bar.children].some(b=>!b.hidden))bar.closest('.card').hidden=true;
+const ta=q('#ta'),f=ta.closest('.f')||ta,pi=q('#pi'),d=fold('Wklej ręcznie (gdy pobieranie nie działa)',[]);f.before(d);d.append(f,pi);
+new MutationObserver(tidy).observe(main,{childList:true,subtree:true});tidy()})()}catch(e){console.error(e)}
 </script>
 </body></html>
