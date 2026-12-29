@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="42">
+<meta name="app-version" content="43">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -193,6 +193,8 @@ main .card{border-radius:20px}main input,main select{border-radius:12px}#chart s
 #str#str[data-v="1"]>#wf{display:block!important}
 
 #str#str[data-v="2"]>#mcq{display:block!important}#mcq select{width:100%;margin:8px 0}#mcq svg{display:block;width:100%;height:auto;margin:6px 0}
+
+#str#str[data-v="0"]>#sens{display:block!important}#warn{border:2px solid var(--am)}#warn.stop{border-color:var(--r)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -984,7 +986,7 @@ function events(c) {
     ['dotknięcie dolnej wstęgi', (x, i) => x.l <= band[i][0]], ['dotknięcie górnej wstęgi', (x, i) => x.h >= band[i][1]],
     ['nowy dołek z 10 świec', (x, i) => i > 9 && x.l < Math.min(...before(i).map(y => y.l))], ['nowy szczyt z 10 świec', (x, i) => i > 9 && x.h > Math.max(...before(i).map(y => y.h))],
     ['podświeczka zielona', x => x.s === 'g'], ['podświeczka czerwona', x => x.s === 'r'],
-    ['godzina 0–8', x => hour(x) < 8], ['godzina 8–16', x => hour(x) >= 8 && hour(x) < 16], ['godzina 16–24', x => hour(x) >= 16]
+    ['godzina 0–8', x => hour(x) < 8], ['godzina 8–16', x => hour(x) >= 8 && hour(x) < 16], ['godzina 16–24', x => hour(x) >= 16], ['raport EIA (czwartek 10:30 w Nowym Jorku)', x => window.ngEIA(Date.parse(x.t))]
   ].map(([name, f]) => ({ name, on: c.map((x, i) => !!f(x, i)) }));
 }
 // Kroki po kolei, każdy najwyżej `gap` świec po poprzednim; `not` nie może wystąpić po drodze.
@@ -1241,5 +1243,25 @@ h+=ngUI.tiles([['Typowe obsunięcie',z(D[500])],['Złe (1 na 20)',z(D[950])],['S
 c.innerHTML=h+'<p class="mu sm">Monte Carlo: 1000 razy losuje kolejność i zestaw Twoich transakcji. Zakłada, że przyszłe będą podobne do przeszłych, więc ryzyko może być większe.</p>'}
 c.onchange=e=>{sel=+e.target.value;draw()};
 document.addEventListener('click',e=>{if(e.target.closest('#sseg,#nav'))setTimeout(()=>{if(q('#str').dataset.v==='2'&&!q('#str').hidden)draw()},70)})})()}catch(e){console.error(e)}
+try{(()=>{const q=s=>document.querySelector(s),ny=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'});
+window.ngEIA=ms=>{const p=Object.fromEntries(ny.formatToParts(ms).map(x=>[x.type,x.value]));return p.weekday==='Thu'&&+p.hour===10&&+p.minute===30};
+// 15: limit straty (zamkniete pozycje) i ostrzezenie o raporcie
+q('#cfg').insertAdjacentHTML('beforeend',[['ld','Dzienny limit straty (zł, 0 = brak)'],['lw','Tygodniowy limit straty (zł, 0 = brak)']].map(([k,t])=>`<label>${t}</label><input type="text" inputmode="decimal" data-k="${k}" value="${ng.cf[k]||0}">`).join(''));
+const hit=()=>{let J=[];try{J=JSON.parse(localStorage.getItem(K+'-j'))||[]}catch(_){}const d=new Date();d.setHours(0,0,0,0);const w=d.getTime()-((d.getDay()+6)%7)*864e5,sum=f=>J.filter(x=>x.end>=f).reduce((s,x)=>s+x.v,0);
+return ng.cf.ld&&-sum(d.getTime())>=ng.cf.ld?'Dzienny limit straty osiągnięty':ng.cf.lw&&-sum(w)>=ng.cf.lw?'Tygodniowy limit straty osiągnięty':''};
+const c=document.createElement('div');c.className='card';c.id='warn';q('#today').prepend(c);
+function warn(){const s=hit();let e=null;for(let t=Math.ceil(Date.now()/18e5)*18e5-18e5,i=0;i<48;i++,t+=18e5)if(ngEIA(t)){e=t;break}
+const txt=(s?`<b class="neg">${s}.</b><p class="sm">Otwieranie nowych pozycji jest zablokowane. Limit zmienisz w „Dane”.</p>`:'')+(e?`<b>Raport EIA o zapasach gazu: ${new Date(e).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b><p class="mu sm">Możliwe gwałtowne ruchy. W tygodniach ze świętami termin bywa inny.</p>`:'');c.hidden=!txt;c.classList.toggle('stop',!!s);if(c.innerHTML!==txt)c.innerHTML=txt}
+window.addEventListener('click',e=>{if(e.target.closest('#pos [data-new],#pos [data-d]')&&hit()){e.stopPropagation();toast(hit()+'. Nie otwieram pozycji.');warn()}},true);
+document.addEventListener('click',()=>setTimeout(warn,80));setTimeout(warn,500);setInterval(warn,6e4);
+// 4: test wrazliwosci mojej strategii
+const t=document.createElement('div');t.className='card';t.id='sens';q('#str').append(t);const intro='<b>Test wrażliwości</b><p class="mu sm">Zmienia po jednym ustawieniu. Dobra strategia zarabia także przy sąsiednich wartościach.</p>';
+t.innerHTML=intro+'<div class="bar"><button type="button" class="btn" data-run>Sprawdź</button></div>';
+function run(){const[A]=ng.data(),total=S=>['L','S'].reduce((s,k)=>s+ng.run(A,k,S).reduce((a,b)=>a+b,0),0),base=total(ng.st),R=[];
+for(const[key,name,steps,used]of[['en','EMA',[-4,-2,2,4],'e'],['cn','liczba świec',[-1,1],'c'],['x','wyjście po świecach',[-2,2],'x'],['sl','stop loss',[-.5,.5],'sl'],['tp','take profit',[-.5,.5],'tp']]){if(!ng.st.L[used]&&!ng.st.S[used])continue;
+for(const d of steps){const S=JSON.parse(JSON.stringify(ng.st));for(const k of['L','S'])if(S[k][used])S[k][key]=Math.max(1*(key!=='sl'&&key!=='tp'),S[k][key]+d);R.push({n:`${name} ${d>0?'+':'−'}${String(Math.abs(d)).replace('.',',')}`,s:total(S)})}}
+const good=R.filter(r=>r.s>0).length,ok=base>0&&R.length&&good/R.length>=.8,m=Math.max(Math.abs(base),...R.map(r=>Math.abs(r.s)))||1,row=(n,s)=>`<div class="sm">${n}: <b class="${s<0?'neg':'pos'}">${ng.money(s)} zł</b></div><div class="br ${s<0?'r':''}"><i style="width:${Math.abs(s)/m*100}%"></i></div>`;
+t.innerHTML=intro+`<div class="hdr"><span class="bdg ${ok?'g':'r'}">${ok?'Stabilna':'Wrażliwa'}</span><span class="sm">Na plusie: ${good} z ${R.length}</span></div>`+row('Twoje ustawienia',base)+R.map(r=>row(r.n,r.s)).join('')+'<div class="bar"><button type="button" class="btn s" data-run>Sprawdź ponownie</button></div>'}
+t.onclick=e=>{if('run'in e.target.dataset)run()}})()}catch(e){console.error(e)}
 </script>
 </body></html>
