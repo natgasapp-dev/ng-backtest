@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="41">
+<meta name="app-version" content="42">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -191,6 +191,8 @@ main .card{border-radius:20px}main input,main select{border-radius:12px}#chart s
 #size input,#size select{width:100%;margin:4px 0 8px}
 
 #str#str[data-v="1"]>#wf{display:block!important}
+
+#str#str[data-v="2"]>#mcq{display:block!important}#mcq select{width:100%;margin:8px 0}#mcq svg{display:block;width:100%;height:auto;margin:6px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -642,7 +644,7 @@ return !r.v||x.s===(r.v==1?'g':'r')}
 let lastA=null,lastKey='',last=null;
 const conv=r=>({color:['',  'g','r'][r.c]||null,count:r.cn,ema:['', 'above','below'][r.e]||null,emaN:r.en,wr:['', 'below','above'][r.w]||null,wrAt:r.wn,band:['', 'lower','upper'][r.b]||null,bandN:r.bn,sub:['', 'g','r'][r.v]||null,bars:r.x,tp:r.tp,sl:r.sl,unit:['pkt','pct','range'][r.u||0],opposite:!!r.o});
 function run(A,k,S=st){const T=[];T.m=[];if(!window.NG)return T;
-const costs={spread:cf.sp||0,spreadPct:0,nightLong:(cf.nl||0)/100*(cf.cost||0)/(cf.val||1)*cf.step,nightShort:(cf.ns||0)/100*(cf.cost||0)/(cf.val||1)*cf.step,forcedPct:0},key=JSON.stringify([S.L,S.S,costs]);
+const costs={slip:cf.slip||0,spread:cf.sp||0,spreadPct:0,nightLong:(cf.nl||0)/100*(cf.cost||0)/(cf.val||1)*cf.step,nightShort:(cf.ns||0)/100*(cf.cost||0)/(cf.val||1)*cf.step,forcedPct:0},key=JSON.stringify([S.L,S.S,costs]);
 if(A!==lastA||key!==lastKey){last=NG.backtest(A,{long:conv(S.L),short:conv(S.S)},costs,isClosed);lastA=A;lastKey=key}
 const d=k==='L'?1:-1;for(const t of last.trades)if(t.side===d){T.push(t.points);T.m.push({t:t.entryT,x:t.exitT,v:t.points,k})}
 const o=last.open;if(o&&o.side===d)T.o={k,p:o.entry,t:o.entryT,SL:o.sl,TP:o.tp};return T}
@@ -796,7 +798,7 @@ if(!localStorage.getItem(K+'-ps')){const o=J('-p',null);put('-ps',o?[{...o,n:'Mo
 const c=document.createElement('div');c.id='pos';c.className='card';q('#op').before(c);let want=false,sel='Moja strategia';
 const z=v=>(+v.toFixed(2))+' zł',dt=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'});
 window.ngSize=(v,sl)=>{const f=ng.cf,part=v==='potwierdza się'?(f.p1??20)/100:v&&v.startsWith('niepewna')?(f.p2??5)/100:0,min=f.min||1;if(!part)return{n:0,t:'nie brać ('+v+')'};if(!f.cost||!f.cap)return{n:0,t:'uzupełnij portfel i koszt kontraktu'};const loss=sl&&f.step?sl/f.step*f.val:f.cost*(f.so||100)/100,n=f.mode==1?Math.min(Math.floor(f.cap*(f.risk??1)/100/loss),Math.floor(f.cap/f.cost)):Math.floor(f.cap*part/f.cost),how=f.mode==1?'ryzyko '+(f.risk??1)+'%':+(part*100).toFixed(1)+'% portfela';return n<min?{n:0,t:`nie brać: ${how} to mniej niż ${min} kontr.`}:{n,t:`${n} kontr. = ${z(n*f.cost)} (${how})`}};
-const net=(x,cur)=>{const f=ng.cf,nights=Math.round((new Date().setHours(0,0,0,0)-new Date(x.t).setHours(0,0,0,0))/864e5);return((cur-x.p)*x.d-f.sp-ngNight(x.d>0?f.nl:f.ns)*nights)/(f.step||1)*f.val*x.q};
+const net=(x,cur)=>{const f=ng.cf,nights=Math.round((new Date().setHours(0,0,0,0)-new Date(x.t).setHours(0,0,0,0))/864e5);return((cur-x.p)*x.d-f.sp-(f.slip||0)-ngNight(x.d>0?f.nl:f.ns)*nights)/(f.step||1)*f.val*x.q};
 function draw(){const P=J('-ps',[]),f=ng.cf,L=ng.data()[0].at(-1),cur=L?L.c:null,used=P.reduce((s,x)=>s+x.q*(f.cost||0),0);
 document.body.classList.toggle('np',!P.length&&!want);
 let h=`<b>Portfel</b><label>Masz pieniędzy (zł)</label><input type="number" min="0" data-cap value="${f.cap||0}"><p class="sm">Wolne: <b>${z((f.cap||0)+J('-pl',0)-used)}</b> · w pozycjach ${z(used)}</p>`;
@@ -899,7 +901,7 @@ function backtest(candles, rules, costs = COSTS, isClosed = weekend) {
         else if (r.opposite && hit(i, -side)) { exit = x.c; reason = 'przeciwny sygnał'; }
         if (exit !== null) {
           const nights = Math.round((Date.parse(x.t.slice(0, 10)) - Date.parse(pos.entryT.slice(0, 10))) / 864e5);
-          const cost = (costs.spread || 0) + costs.spreadPct / 100 * entry + (side > 0 ? costs.nightLong : costs.nightShort) * nights;
+          const cost = (costs.spread || 0) + (costs.slip || 0) * (reason === 'stop loss' ? 2 : 1) + costs.spreadPct / 100 * entry + (side > 0 ? costs.nightLong : costs.nightShort) * nights;
           trades.push({ side, entry, entryT: pos.entryT, exit, exitT: x.t, reason, points: side * (exit - entry) - cost });
           pos = null;
         }
@@ -1076,7 +1078,7 @@ const q=s=>document.querySelector(s),card=id=>{const d=document.createElement('d
 const w=card('wz'),btn=(t,k)=>`<button type="button" class="btn${k==='m'?'':' s'}" data-w="${k}">${t}</button>`;
 w.innerHTML='<b>Wzorce</b><p class="mu sm">Sekwencje zdarzeń, także z warunkiem „coś się nie wydarzyło”. Szukane na starszych 60% świec, sprawdzane na nowszych.</p><div class="bar">'+btn('Szukaj w moich danych','m')+'</div><div id="wzr"></div>';
 function find(A,secret){const out=q('#wzr');if(A.length<500){out.innerHTML=`<p class="mu">Potrzeba co najmniej 500 świec z cenami (masz ${A.length}).</p>`;return}
-const r=Wzorce.search(A,{spread:ng.cf.sp||0,nightLong:ngNight(ng.cf.nl),nightShort:ngNight(ng.cf.ns)}),L=NG.segments(A,isClosed).at(-1),E=Wzorce.events(L),n=L.length;
+const r=Wzorce.search(A,{spread:(ng.cf.sp||0)+(ng.cf.slip||0),nightLong:ngNight(ng.cf.nl),nightShort:ngNight(ng.cf.ns)}),L=NG.segments(A,isClosed).at(-1),E=Wzorce.events(L),n=L.length;
 out.innerHTML=`<p class="sm">Sprawdzono ${r.tested} kombinacji.</p>`+(r.found.map(f=>{const p=f.p,now=Wzorce.signals(E,p,n).at(-1)===n-1;let done=0;for(let k=1;k<p.steps.length;k++)if(Wzorce.signals(E,{...p,steps:p.steps.slice(0,k)},n).at(-1)>=n-p.gap)done=k;const ok=f.verdict==='potwierdza się';
 return`<div class="it"><div class="hdr"><b>${p.side>0?'▲ Long':'▼ Short'}</b><span class="bdg ${now?ok?'g':'a':'r'}">${now?ok?'BRAĆ':'OSTROŻNIE':'NIE BRAĆ'}</span></div><div class="sm">${f.text}</div><div class="sm mu">${f.verdict} · nowsze: ${f.test.n} transakcji, trafność ${Math.round(f.test.winRate*100)}% · ${p.bars?'wyjście po '+p.bars+' świecach':'bez limitu czasu: take profit '+p.tp+'×, stop loss '+p.sl+'× zasięgu świecy'}</div>${now?'':`<div class="sm">Czekamy na: <b>${E[p.steps[done]].name}</b></div>`}</div>`}).join('')||'<p>Nie znaleziono wzorca, który się sprawdza.</p>')+(secret?`<details><summary>Pokaż, co było ukryte</summary>${secret}</details>`:'')}
 w.onclick=e=>{const k=e.target.dataset.w;if(!k)return;q('#wzr').textContent='Liczę…';setTimeout(()=>{if(k==='m')find(ng.data()[0]);else{const s=Wzorce.sample(Date.now(),k==='h');find(s.candles,s.secret)}},50)};
@@ -1193,7 +1195,7 @@ const st=q('#stx'),side=document.createElement('div');side.id='side';const pick=
 side.onclick=e=>{const k=e.target.dataset.side;if(k)pick(k)};st.querySelector('#srL').parentNode.before(side);all('#stx details').forEach(d=>d.open=true);pick('L');
 // 4: jak to policzono
 const d=t=>t.slice(0,10).split('-').reverse().join('.'),n=v=>String(v||0).replace('.',',');
-const how=()=>{const A=db.hc.filter(c=>c.o!=null),f=ng.cf;return A.length?`Okres: ${d(A[0].t)} do ${d(A.at(-1).t)}, świec: ${A.length}. Jedna pozycja naraz, wejście na otwarciu świecy po sygnale, stop loss przed take profit. Spread ${n(f.sp)}, noc Long ${n(f.nl)}%, Short ${n(f.ns)}%. Kontrakty: ${f.min||1}. Ocena z nowszych 30% danych.`:'Brak świec z cenami.'};
+const how=()=>{const A=db.hc.filter(c=>c.o!=null),f=ng.cf;return A.length?`Okres: ${d(A[0].t)} do ${d(A.at(-1).t)}, świec: ${A.length}. Jedna pozycja naraz, wejście na otwarciu świecy po sygnale, stop loss przed take profit. Spread ${n(f.sp)}, poślizg ${n(f.slip)}, noc Long ${n(f.nl)}%, Short ${n(f.ns)}%. Kontrakty: ${f.min||1}. Ocena z nowszych 30% danych.`:'Brak świec z cenami.'};
 // 8: krotsze oceny z wyjasnieniem
 const S=[['niepewna, może być przypadek','niepewna'],['nie potwierdza się','słaba'],['potwierdza się','potwierdzona']];
 const X={'potwierdzona':'Zarabia na starszych i nowszych danych, a wynik trudno wyjaśnić przypadkiem.','niepewna':'Zarabia, ale to może być przypadek.','słaba':'Traci na starszych lub nowszych danych.','za mało':'Mniej niż 10 transakcji w którejś części danych.','NIE BRAĆ':'Brak sygnału, słaba strategia albo spóźnione wejście.','OSTROŻNIE':'Jest sygnał, ale strategia jest niepewna.','BRAĆ':'Jest sygnał i strategia jest potwierdzona.'};
@@ -1222,5 +1224,22 @@ const T=best?best.m.filter(t=>t.t>=a&&t.t<b):[];R.push({a,b:i<3?b:A.at(-1).t,n:T
 const sum=R.reduce((z,r)=>z+r.s,0),good=R.filter(r=>r.s>0).length,max=Math.max(...R.map(r=>Math.abs(r.s)))||1,z=v=>ng.money(v)+' zł',ok=sum>0&&good>=3;
 c.innerHTML=intro+`<div class="hdr"><span class="bdg ${ok?'g':'r'}">${ok?'Metoda przetrwała':'Metoda nie przetrwała'}</span><b class="${sum<0?'neg':'pos'}">${z(sum)}</b></div><p class="sm">Zyskowne okresy: ${good} z 4</p>`+R.map(r=>`<div class="sm">${d(r.a)} do ${d(r.b)}: <b>${z(r.s)}</b> (${r.n} transakcji)</div><div class="br ${r.s<0?'r':''}"><i style="width:${Math.abs(r.s)/max*100}%"></i></div>`).join('')+'<div class="bar"><button type="button" class="btn s" data-run>Przelicz</button></div>'}
 c.onclick=e=>{if('run'in e.target.dataset)run()}})()}catch(e){console.error(e)}
+try{(()=>{const q=s=>document.querySelector(s);
+q('#cfg').insertAdjacentHTML('beforeend',`<label>Poślizg (przesunięcie ceny, np. 0,001)</label><input type="text" inputmode="decimal" data-k="slip" value="${String(ng.cf.slip||0).replace('.',',')}">`);
+// 3, 18: krzywa kapitalu i Monte Carlo
+const c=document.createElement('div');c.className='card';c.id='mcq';q('#str').append(c);let sel=0;
+function draw(){const S=ngPicks()[1].filter(p=>p[1]),a=(S[sel]||S[0])[1],T=[...a.m].sort((x,y)=>x.t<y.t?-1:1),v=T.map(t=>ng.money(t.v)),z=x=>Math.round(x).toLocaleString('pl-PL')+' zł',d=t=>t.slice(0,10).split('-').reverse().join('.');
+let h=`<b>Krzywa kapitału i Monte Carlo</b><select aria-label="Strategia">${S.map((p,i)=>`<option value="${i}"${i==sel?' selected':''}>${p[0]}</option>`).join('')}</select>`;
+if(v.length<20){c.innerHTML=h+'<p class="mu">Potrzeba co najmniej 20 transakcji.</p>';return}
+let acc=0,top=0;const eq=[0],dd=[0];for(const x of v){acc+=x;top=Math.max(top,acc);eq.push(acc);dd.push(top-acc)}
+const hi=Math.max(...eq,1),lo=Math.min(...eq,0),maxDD=Math.max(...dd),X=i=>i/(eq.length-1)*340,Y=x=>6+(hi-x)/(hi-lo)*108;
+h+=`<p class="sm">Wynik: <b class="${acc<0?'neg':'pos'}">${z(acc)}</b></p><svg viewBox="0 0 340 120" role="img" aria-label="Krzywa kapitału"><line x1="0" x2="340" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ln)"/><polyline fill="none" stroke="var(--bl)" stroke-width="2" points="${eq.map((x,i)=>X(i)+','+Y(x)).join(' ')}"/></svg><p class="sm">Obsunięcie (największe ${z(maxDD)})</p><svg viewBox="0 0 340 50" role="img" aria-label="Obsunięcie"><path fill="var(--r)" opacity=".55" d="M0 0 ${dd.map((x,i)=>'L'+X(i)+' '+x/(maxDD||1)*48).join(' ')} L340 0Z"/></svg><p class="mu sm">${d(T[0].t)} do ${d(T.at(-1).t)}, transakcje: ${v.length}</p>`;
+let r=7;const rnd=()=>(r=r*48271%2147483647)/2147483647,D=[],E=[];
+for(let k=0;k<1000;k++){let s=0,p=0,m=0;for(let i=0;i<v.length;i++){s+=v[rnd()*v.length|0];if(s>p)p=s;if(p-s>m)m=p-s}D.push(m);E.push(s)}
+D.sort((x,y)=>x-y);E.sort((x,y)=>x-y);
+h+=ngUI.tiles([['Typowe obsunięcie',z(D[500])],['Złe (1 na 20)',z(D[950])],['Słaby wynik (1 na 20)',z(E[50])],['Szansa na minus',Math.round(E.filter(x=>x<0).length/10)+'%']]);
+c.innerHTML=h+'<p class="mu sm">Monte Carlo: 1000 razy losuje kolejność i zestaw Twoich transakcji. Zakłada, że przyszłe będą podobne do przeszłych, więc ryzyko może być większe.</p>'}
+c.onchange=e=>{sel=+e.target.value;draw()};
+document.addEventListener('click',e=>{if(e.target.closest('#sseg,#nav'))setTimeout(()=>{if(q('#str').dataset.v==='2'&&!q('#str').hidden)draw()},70)})})()}catch(e){console.error(e)}
 </script>
 </body></html>
