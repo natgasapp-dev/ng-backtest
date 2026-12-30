@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="44">
+<meta name="app-version" content="45">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -523,9 +523,9 @@ function demo(){}
 function imp(txt,mode){try{const j=JSON.parse(txt),a=Array.isArray(j)?j:j.e;if(!Array.isArray(a))throw 0;const n=a.map(x=>norm({...x,id:x.id||uid()})),tp=(j.tpl||[]).map(x=>({...x,s:norm(x.s)}));
  if(mode==='replace'){db.e=n;db.tpl=tp;if(j.s)db.s={...db.s,...j.s};$('#sp').value=db.s.spread||'';$('#nt').value=db.s.night||'';$('#nr').value=db.s.near??25;toast(`Zaimportowano ${n.length} wpisów (baza nadpisana)`)}
  else{const ids=new Set(db.e.map(e=>e.id)),add=n.filter(e=>!ids.has(e.id)),ti=new Set(db.tpl.map(x=>x.id));db.e.push(...add);db.tpl.push(...tp.filter(x=>!ti.has(x.id)));toast(`Dodano ${add.length}, pominięto duplikaty: ${n.length-add.length}`)}
- if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc();if(j.x){for(const k of ['s','c','ps','pl','j'])if(typeof j.x[k]==='string'&&(k!=='ps'||(localStorage.getItem(K+'-ps')||'[]')==='[]'))localStorage.setItem(K+'-'+k,j.x[k]);setTimeout(()=>location.reload(),1500)}}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
+ if(Array.isArray(j.hc)){const m=new Map((mode==='replace'?[]:db.hc).map(c=>[c.t,c]));j.hc.forEach(c=>{if(c&&c.t)m.set(c.t,c)});HCD=1;db.hc=[...m.values()].sort((a,b)=>a.t<b.t?-1:1)}save();render();drawTpl();drawHC();calc();if(j.x){for(const k of ['s','c','ps','pl','j','w'])if(typeof j.x[k]==='string'&&(k!=='ps'||(localStorage.getItem(K+'-ps')||'[]')==='[]'))localStorage.setItem(K+'-'+k,j.x[k]);setTimeout(()=>location.reload(),1500)}}catch(_){toast('Nie udało się wczytać: to nie wygląda na plik z tej aplikacji')}}
 async function dlFile(txt,name){const b=new Blob([txt],{type:'application/json'});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare){const f=new File([b],name,{type:b.type});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4)}
-$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc,x:Object.fromEntries(['s','c','ps','pl','j'].map(k=>[k,localStorage.getItem(K+'-'+k)]))},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
+$('#ex').onclick=async()=>{db.s.lx=Date.now();save();$('#rm').hidden=true;const j=JSON.stringify({v:2,s:db.s,e:db.e,tpl:db.tpl,hc:db.hc,x:Object.fromEntries(['s','c','ps','pl','j','w'].map(k=>[k,localStorage.getItem(K+'-'+k)]))},null,1);$('#ta').value=j.length<4e5?j:'(Plik jest za duży na podgląd, użyj pobierania)';
  if(!DL){try{await dlFile(j,`ng-backtest-${nowS().slice(0,10)}.json`);toast('Wyeksportowano dane')}catch(e){toast('Nie udało się zapisać. Skopiuj tekst z pola poniżej')}return}
  try{await DL.save({filename:`ng-backtest-${nowS().slice(0,10)}.json`,data:j});toast('Wyeksportowano dane')}catch(e){toast(e&&e.code==='declined'?'Anulowano eksport':'Nie udało się zapisać. Skopiuj tekst z pola poniżej')}};
 $('#fi').onchange=async e=>{const f=e.target.files[0];if(f){imp(await f.text(),$('#im').value);e.target.value=''}};
@@ -978,18 +978,30 @@ if (typeof module !== 'undefined') module.exports = NG;
 // NG Backtest: szukanie wzorców sekwencyjnych. Wymaga silnik.js.
 (function (root) {
 const NG = root.NG || require('./silnik.js');
+function withCombos(E) {
+  const pairs = [2, 3].flatMap(a => [7, 8, 9, 10, 11, 12].map(b => [a, b])).concat([[0, 9], [1, 10], [0, 7], [1, 8]]);
+  return E.concat(pairs.map(([a, b]) => ({ name: `(${E[a].name} i ${E[b].name})`, on: E[a].on.map((v, i) => v && E[b].on[i]) })));
+}
 function events(c) {
   const e = NG.ema(c, 20), wr = c.map((_, i) => NG.williams(c, i)), avg = c.map((_, i) => NG.range(c, i)), band = c.map((_, i) => NG.bands(c, i, 20));
   const before = i => c.slice(Math.max(0, i - 10), i), hour = x => +x.t.slice(11, 13);
-  return [['zielona świeca', x => x.c > x.o], ['czerwona świeca', x => x.c < x.o],
+  return withCombos([['zielona świeca', x => x.c > x.o], ['czerwona świeca', x => x.c < x.o],
     ['duża zielona', (x, i) => x.c - x.o > avg[i]], ['duża czerwona', (x, i) => x.o - x.c > avg[i]], ['mała świeca', (x, i) => Math.abs(x.c - x.o) < avg[i] * .2],
     ['przebicie EMA w górę', (x, i) => i && c[i - 1].c <= e[i - 1] && x.c > e[i]], ['przebicie EMA w dół', (x, i) => i && c[i - 1].c >= e[i - 1] && x.c < e[i]],
     ['%R od −100 do −80', (x, i) => wr[i] <= -80], ['%R od −20 do 0', (x, i) => wr[i] >= -20],
     ['dotknięcie dolnej wstęgi', (x, i) => x.l <= band[i][0]], ['dotknięcie górnej wstęgi', (x, i) => x.h >= band[i][1]],
     ['nowy dołek z 10 świec', (x, i) => i > 9 && x.l < Math.min(...before(i).map(y => y.l))], ['nowy szczyt z 10 świec', (x, i) => i > 9 && x.h > Math.max(...before(i).map(y => y.h))],
     ['podświeczka zielona', x => x.s === 'g'], ['podświeczka czerwona', x => x.s === 'r'],
-    ['godzina 0–8', x => hour(x) < 8], ['godzina 8–16', x => hour(x) >= 8 && hour(x) < 16], ['godzina 16–24', x => hour(x) >= 16], ['raport EIA (czwartek 10:30 w Nowym Jorku)', x => window.ngEIA(Date.parse(x.t))]
-  ].map(([name, f]) => ({ name, on: c.map((x, i) => !!f(x, i)) }));
+    ['godzina 0–8', x => hour(x) < 8], ['godzina 8–16', x => hour(x) >= 8 && hour(x) < 16], ['godzina 16–24', x => hour(x) >= 16], ['raport EIA (czwartek 10:30 w Nowym Jorku)', x => window.ngEIA(Date.parse(x.t))],
+    ['długi górny knot', (x, i) => x.h - Math.max(x.o, x.c) > Math.max(Math.abs(x.c - x.o), avg[i] * .5)],
+    ['długi dolny knot', (x, i) => Math.min(x.o, x.c) - x.l > Math.max(Math.abs(x.c - x.o), avg[i] * .5)],
+    ['objęcie hossy', (x, i) => i && c[i - 1].c < c[i - 1].o && x.c >= c[i - 1].o && x.o <= c[i - 1].c],
+    ['objęcie bessy', (x, i) => i && c[i - 1].c > c[i - 1].o && x.c <= c[i - 1].o && x.o >= c[i - 1].c],
+    ['trzy zielone z rzędu', (x, i) => i > 1 && [0, 1, 2].every(j => c[i - j].c > c[i - j].o)],
+    ['trzy czerwone z rzędu', (x, i) => i > 1 && [0, 1, 2].every(j => c[i - j].c < c[i - j].o)],
+    ['duża zmienność', (x, i) => x.h - x.l > avg[i] * 1.6], ['mała zmienność', (x, i) => x.h - x.l < avg[i] * .5],
+    ...['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek'].map((d, j) => [d, x => new Date(x.t).getDay() === j + 1])
+  ].map(([name, f]) => ({ name, on: c.map((x, i) => !!f(x, i)) })));
 }
 // Kroki po kolei, każdy najwyżej `gap` świec po poprzednim; `not` nie może wystąpić po drodze.
 function signals(E, p, n) {
@@ -1036,7 +1048,8 @@ function search(candles, { spread = 0, spreadPct = 0, nightLong = 0, nightShort 
   };
   const top = () => [...tested.values()].sort((a, b) => b.rank - a.rank).slice(0, 30);
   names.forEach((_, e) => [1, -1].forEach(side => [3, 6, 12].forEach(bars => run({ steps: [e], gap: 0, not: null, side, bars }))));
-  for (let step = 0; step < 2; step++) for (const { p } of top()) if (p.steps.length < 3) names.forEach((_, e) => [3, 10].forEach(gap => run({ ...p, steps: [...p.steps, e], gap })));
+  for (let step = 0; step < 4; step++) for (const { p } of [...tested.values()].filter(r => r.p.steps.length === step + 1).sort((a, b) => b.rank - a.rank).slice(0, step ? 12 : 30))
+    names.forEach((_, e) => (step ? [p.gap] : [1, 3, 10, 30]).forEach(gap => run({ ...p, steps: [...p.steps, e], gap })));
   for (const { p } of top()) if (p.steps.length > 1) names.forEach((_, not) => run({ ...p, not }));
   for (const { p } of top()) [[2, 2], [4, 2], [4, 4]].forEach(([tp, sl]) => run({ ...p, bars: 0, tp, sl }));
   const found = [], used = new Set(); let tried = 0;
@@ -1046,7 +1059,7 @@ function search(candles, { spread = 0, spreadPct = 0, nightLong = 0, nightShort 
     tried++;
     if (r.test.total <= 0) continue;
     used.add(key);
-    found.push({ ...r, verdict: r.test.t >= 2.5 + .5 * Math.log10(tried) ? 'potwierdza się' : 'niepewna', text: r.p.steps.map(i => names[i]).join(` → (do ${r.p.gap} świec) `) + (r.p.not === null ? '' : `, po drodze bez: ${names[r.p.not]}`) });
+    found.push({ ...r, verdict: r.test.t >= 3.5 + .5 * Math.log10(tried) ? 'potwierdza się' : 'niepewna', text: r.p.steps.map(i => names[i]).join(` → (do ${r.p.gap} świec) `) + (r.p.not === null ? '' : `, po drodze bez: ${names[r.p.not]}`) });
     if (found.length === 5) break;
   }
   return { tested: tested.size, found };
