@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><title>NG Backtest</title>
 <meta name="claude:search" content="Aplikacja do backtestingu strategii na gazie ziemnym (Natural Gas). Wpisy własne i idealne, zasady kup i sprzedaj, szansa w górę lub w dół dla aktualnej transakcji, kalendarz, statystyki, eksport i import JSON. Minimalistyczny styl Apple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="45">
+<meta name="app-version" content="46">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -197,6 +197,9 @@ main .card{border-radius:20px}main input,main select{border-radius:12px}#chart s
 #str#str[data-v="0"]>#sens{display:block!important}#warn{border:2px solid var(--am)}#warn.stop{border-color:var(--r)}
 
 #pos input[data-jn]{margin-top:6px}
+
+#str#str[data-v="3"]>#mk{display:block!important}#mk select{width:100%;margin:4px 0 8px}#mr select{width:100%;margin:8px 0}#rep{display:none}
+@media print{body>*:not(#rep){display:none!important}#rep{display:block!important;color:#000;background:#fff;font-size:12px}#rep table{width:100%;border-collapse:collapse}#rep td,#rep th{border-bottom:1px solid #ccc;padding:4px;text-align:left}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="up" viewBox="0 0 12 12"><path d="M6 2l5 8H1z"/></symbol><symbol id="dn" viewBox="0 0 12 12"><path d="M6 10L1 2h10z"/></symbol><symbol id="ok" viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/></symbol><symbol id="wa" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM7.2 6h1.6v4H7.2zM7.2 11h1.6v1.6H7.2z"/></symbol><symbol id="ic-candle" viewBox="0 0 16 16"><path d="M7 1h2v3h2.5v8H9v3H7v-3H4.5V4H7z"/></symbol><symbol id="ic-willy" viewBox="0 0 16 16"><path d="M1 12l4-5 3 3 5-6 2 1.4-6.9 8.2L5 9.2 2.6 13.5z"/></symbol><symbol id="ic-ema" viewBox="0 0 16 16"><path d="M1 12c3.5 0 3.5-8 7-8 2 0 3.5 2 7 2v2.2c-3.8 0-5.5-2-7-2-3 0-3.5 8-7 8z"/></symbol><symbol id="ic-band" viewBox="0 0 16 16"><path d="M1 3h14v2H1zM3 7h10v2H3zM1 11h14v2H1z"/></symbol><symbol id="ic-wr" viewBox="0 0 16 16"><path d="M2 13a6 6 0 1 1 12 0h-2a4 4 0 1 0-8 0zM7.4 12.4L10.5 5l1.2.6-2.9 7.5z"/></symbol><symbol id="ic-pts" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol><symbol id="ic-me" viewBox="0 0 16 16"><path d="M8 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3 2.7-5 6-5s6 2 6 5z"/></symbol><symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8 3.6 14.4l1.1-4.9L.9 6.1l5-.5z"/></symbol><symbol id="ic-cal" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5V15h-11V2.5H4zM4 6v7.5h8V6z"/></symbol><symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 10.5A6 6 0 0 1 5.5 3a6 6 0 1 0 7.5 7.5z"/></symbol><symbol id="ic-now" viewBox="0 0 16 16"><path d="M8.6 1C9 4 13 6 13 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3 0 1.3.6 2.1 1.4 2.4C6 5.5 7 2.8 8.6 1z"/></symbol>
 <symbol id="ic-hist" viewBox="0 0 16 16"><path d="M3 6h1V4h1v2h1v6H5v2H4v-2H3zM7.5 4h1V2h1v2h1v7h-1v2h-1v-2h-1zM12 2h1V1h1v1h1v7h-1v2h-1V9h-1z"/></symbol>
@@ -1285,7 +1288,7 @@ for(const i of S){const a=i+1;if(i<free||a>=n)continue;let b=a+p.bars-1,x;if(p.b
 const nights=Math.round((Date.parse(c[b].t.slice(0,10))-Date.parse(c[a].t.slice(0,10)))/864e5);m.push({t:c[a].t,x:c[b].t,k:p.side>0?'L':'S',v:p.side*(x-c[a].o)-(f.sp||0)-(f.slip||0)-ngNight(p.side>0?f.nl:f.ns)*nights});free=b}
 if(c.at(-1)===A.at(-1)){now=S.at(-1)===n-1;let done=0;for(let k=1;k<p.steps.length;k++)if(Wzorce.signals(E,{...p,steps:p.steps.slice(0,k)},n).at(-1)>=n-p.gap)done=k;wait=E[p.steps[done]].name}}
 return{m,now,wait}}
-window.ngPat=()=>get().map((w,i)=>['Wzorzec '+(i+1),{...test(w.p),T:[]}]);
+window.ngTest=test;window.ngPat=()=>get().map((w,i)=>['Wzorzec '+(i+1),{...test(w.p),T:[]}]);
 const c=document.createElement('div');c.className='card';c.id='pat';q('#today').append(c);
 function draw(){const W=get();c.hidden=!W.length;if(!W.length)return;
 c.innerHTML='<b>Zapisane wzorce</b>'+W.map((w,i)=>{const r=test(w.p),ok=w.v==='potwierdza się',s=r.m.reduce((z,t)=>z+t.v,0),d=w.p.side>0?'▲ Long':'▼ Short';
@@ -1294,5 +1297,28 @@ return`<div class="it sm"><div class="hdr"><b>Wzorzec ${i+1} · ${d}</b><span cl
 c.onclick=e=>{const i=e.target.dataset.del;if(i==null)return;const W=get();W.splice(+i,1);put(W);draw()};
 q('#str').addEventListener('click',e=>{const i=e.target.dataset.save;if(i==null)return;const f=window.ngFound[+i],W=get();if(W.some(w=>JSON.stringify(w.p)===JSON.stringify(f.p)))return toast('Ten wzorzec jest już zapisany.');W.push({p:f.p,text:f.text,v:f.verdict});put(W);toast('Zapisano. Zobaczysz go w „Aktualnej” i na wykresie.')});
 setTimeout(draw,2100);q('#nav').addEventListener('click',()=>setTimeout(draw,90))})()}catch(e){console.error(e)}
+try{(()=>{const q=s=>document.querySelector(s),mk=(id,at)=>{const d=document.createElement('div');d.className='card';d.id=id;q(at).append(d);return d};
+// 12: kreator wzorca
+const c=mk('mk','#str'),st={side:1,gap:3,bars:6,not:'',steps:['','','','','']};let names=null,res=null;
+const sel=(k,t,list,v)=>`<label>${t}</label><select data-k="${k}">${list.map(([a,b])=>`<option value="${a}"${String(a)===String(v)?' selected':''}>${b}</option>`).join('')}</select>`;
+function draw(){names=names||Wzorce.events(ng.data()[0].slice(-40)).map(e=>e.name);const ev=names.map((n,i)=>[i,n]),n=Math.min(5,st.steps.filter(x=>x!=='').length+1);
+c.innerHTML='<b>Kreator wzorca</b><p class="mu sm">Ułóż, co ma się stać po kolei. Wejście na otwarciu świecy po ostatnim kroku.</p>'+sel('side','Kierunek',[[1,'▲ Long'],[-1,'▼ Short']],st.side)+st.steps.slice(0,n).map((v,i)=>sel('s'+i,i?'Potem':'Najpierw',[['','wybierz'],...ev],v)).join('')+sel('gap','Każdy następny krok najwyżej po (świec)',[1,3,10,30].map(x=>[x,x]),st.gap)+sel('not','Po drodze nie może być',[['','bez zakazu'],...ev],st.not)+sel('bars','Wyjście po (świec)',[3,6,12,24].map(x=>[x,x]),st.bars)+'<div class="bar"><button type="button" class="btn" data-a="run">Sprawdź</button></div>'+(res?res.html:'')}
+function run(){const steps=st.steps.filter(x=>x!=='').map(Number);if(!steps.length)return toast('Wybierz pierwszy krok.');
+const p={steps,gap:+st.gap,not:st.not===''?null:+st.not,side:+st.side,bars:+st.bars},r=ng.data()[0].length?ngTest(p):{m:[]},A=ng.data()[0],cut=A.length?A[Math.floor(A.length*.6)].t:'';
+const S=l=>{const v=l.map(t=>t.v),n=v.length,s=v.reduce((a,b)=>a+b,0),m=s/n,d=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1));return{n,s,w:v.filter(x=>x>0).length/n,t:d>0?m/(d/Math.sqrt(n)):0}},a=S(r.m),o=S(r.m.filter(t=>t.t<cut)),w=S(r.m.filter(t=>t.t>=cut));
+const ver=w.n<10?'za mało danych':o.s<=0||w.s<=0?'nie potwierdza się':w.t<2.5?'niepewna, może być przypadek':'potwierdza się';
+const text=steps.map(i=>names[i]).join(` → (do ${p.gap} świec) `)+(p.not===null?'':`, po drodze bez: ${names[p.not]}`);
+res={p,text,v:ver,html:`<div class="it sm"><div class="hdr"><span class="bdg ${ver==='potwierdza się'?'g':ver.startsWith('niepewna')?'a':'r'}">${ver}</span><b class="${a.s<0?'neg':'pos'}">${ng.money(a.s)} zł</b></div>Transakcje: ${a.n}${a.n?`, trafność ${Math.round(a.w*100)}%`:''}<br>Starsze: ${ng.money(o.s)} zł · nowsze: ${ng.money(w.s)} zł<p class="mu">Im więcej wariantów sprawdzisz ręcznie, tym łatwiej trafić na przypadkowo dobry.</p><button type="button" class="btn s" data-a="save">Zapisz jako strategię</button></div>`};draw()}
+c.onchange=e=>{const k=e.target.dataset.k;if(k[0]==='s'&&k!=='side')st.steps[+k[1]]=e.target.value;else st[k]=e.target.value;res=null;draw()};
+c.onclick=e=>{const a=e.target.dataset.a;if(a==='run')run();if(a==='save'&&res){let W=[];try{W=JSON.parse(localStorage.getItem(K+'-w'))||[]}catch(_){}W.push({p:res.p,text:res.text,v:res.v});localStorage.setItem(K+'-w',JSON.stringify(W));toast('Zapisano. Zobaczysz go w „Aktualnej”.')}};
+// 16: raport miesieczny
+const m=mk('mr','#data'),out=document.createElement('div');out.id='rep';document.body.append(out);let mon='';
+const key=ms=>NG.fmt(new Date(ms)).slice(0,7),pl=t=>t.slice(0,10).split('-').reverse().join('.'),z=v=>ng.money(v)+' zł',J=()=>{try{return JSON.parse(localStorage.getItem(K+'-j'))||[]}catch(_){return[]}};
+function list(){const a=ngPicks()[1][0][1].m,all=[...new Set([...a.map(t=>t.t.slice(0,7)),...J().map(x=>key(x.end)),key(Date.now())])].sort().reverse();mon=mon||all[0];
+m.innerHTML=`<b>Raport miesięczny</b><select data-m aria-label="Miesiąc">${all.map(x=>`<option value="${x}"${x===mon?' selected':''}>${x.split('-').reverse().join('.')}</option>`).join('')}</select><div class="bar"><button type="button" class="btn" data-print>Drukuj lub zapisz PDF</button></div><p class="mu sm">W oknie druku wybierz zapis do PDF.</p>`}
+function report(){const T=ngPicks()[1][0][1].m.filter(t=>t.t.startsWith(mon)),P=J().filter(x=>key(x.end)===mon),sum=P.reduce((s,x)=>s+x.v,0),win=P.filter(x=>x.v>0).length;
+out.innerHTML=`<h1>NG Backtest: raport ${mon.split('-').reverse().join('.')}</h1>${sessionStorage.getItem('ng-mode')==='demo'?'<p><b>DANE DEMO</b></p>':''}<h2>Moje pozycje</h2><p>Zamknięte: ${P.length}, na plusie: ${win}, wynik: <b>${z(sum)}</b></p><table><tr><th>Zamknięcie</th><th>Kierunek</th><th>Strategia</th><th>Wynik</th></tr>${P.map(x=>`<tr><td>${pl(NG.fmt(new Date(x.end)))}</td><td>${x.d>0?'Long':'Short'}</td><td>${x.n}</td><td>${z(x.v)}</td></tr>`).join('')}</table><h2>Moja strategia na historii</h2><p>Transakcje: ${T.length}, na plusie: ${T.filter(t=>t.v>0).length}, wynik: <b>${z(T.reduce((s,t)=>s+t.v,0))}</b></p>`}
+m.onchange=e=>{mon=e.target.value};m.onclick=e=>{if('print'in e.target.dataset){report();window.print()}};
+q('#nav').addEventListener('click',()=>setTimeout(()=>{if(!q('#data').hidden)list();if(!q('#str').hidden)draw()},100));q('#sseg').addEventListener('click',()=>setTimeout(draw,100));setTimeout(()=>{list();draw()},2300)})()}catch(e){console.error(e)}
 </script>
 </body></html>
